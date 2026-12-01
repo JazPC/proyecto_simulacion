@@ -12,6 +12,7 @@ const TINTA = "#1d2a36";        // texto principal
 const TINTA_SUAVE = "#5b6b7a";  // ejes y etiquetas
 const GRILLA = "#e6ebf0";       // líneas de fondo
 const ALTO_GRAFICO = 220;
+const FUENTE = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
 const MARGEN = { arriba: 16, derecha: 16, abajo: 28, izquierda: 44 };
 
 // Contenedores con gráfico dibujado, para redibujarlos al cambiar el tamaño.
@@ -74,7 +75,7 @@ function crearLeyenda(contenedor, series) {
 
 // Eje Y con líneas de grilla horizontales.
 function dibujarEjeY(ctx, area, yMax, formatoY) {
-  ctx.font = "11px system-ui, sans-serif";
+  ctx.font = `11px ${FUENTE}`;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   for (let i = 0; i <= 4; i++) {
@@ -154,7 +155,7 @@ function dibujarLinea(contenedor, series, opciones = {}) {
 
     // Nombre al final de cada línea (además de la leyenda), en color de texto.
     if (varias) {
-      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.font = `600 11px ${FUENTE}`;
       ctx.fillStyle = TINTA;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
@@ -262,12 +263,12 @@ function dibujarBarras(contenedor, etiquetas, valores, opciones = {}) {
 
       // Valor arriba y etiqueta abajo, en color de texto.
       ctx.fillStyle = TINTA;
-      ctx.font = "600 12px system-ui, sans-serif";
+      ctx.font = `600 12px ${FUENTE}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
       ctx.fillText(formato(valores[i]), b.cx, b.top - 4);
       ctx.fillStyle = TINTA_SUAVE;
-      ctx.font = "12px system-ui, sans-serif";
+      ctx.font = `12px ${FUENTE}`;
       ctx.textBaseline = "top";
       ctx.fillText(etiquetas[i], b.cx, area.abajo + 6);
     });

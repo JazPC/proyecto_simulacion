@@ -9,9 +9,9 @@
 const API_URL = "http://localhost:8000";
 
 const MS_POR_FRAME = 150;
-const COLOR_AGRUPADO = "#3fbf6f";
-const COLOR_DISPERSO = "#e5484d";
-const COLOR_FONDO = "#0b2a40";
+const COLOR_AGRUPADO = "#0f8a6c";
+const COLOR_DISPERSO = "#d9502e";
+const COLOR_FONDO = "#dceefa";
 
 // Un color fijo por modelo, el mismo en todos los gráficos.
 const COLORES_MODELO = { A: "#2a78d6", B: "#eb6834", C: "#1baf7a" };

@@ -6,7 +6,11 @@
   --texto-suave: #5b6b7a;
   --acento: #1f6fb2;
   --acento-hover: #185a91;
-  --agua: #0b2a40;
+  --agua: #dceefa;
+  --borde-agua: #b9d4e3;
+  /* Si Google Fonts no carga (sin internet), caen a las fuentes del sistema. */
+  --fuente-titulo: "Quicksand", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -15,7 +19,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--fuente-texto);
   background: var(--fondo);
   color: var(--texto);
 }
@@ -33,6 +37,8 @@ header {
 
 header h1 {
   margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
   font-size: 1.4rem;
 }
 
@@ -64,6 +70,7 @@ header h1 {
 
 .lienzo {
   background: var(--agua);
+  border: 2px solid var(--borde-agua);
   border-radius: 8px;
   padding: 0.75rem;
 }
@@ -93,8 +100,9 @@ header h1 {
 }
 
 .grafico figcaption {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-family: var(--fuente-titulo);
+  font-size: 0.95rem;
+  font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
@@ -129,6 +137,7 @@ fieldset {
 }
 
 legend {
+  font-family: var(--fuente-titulo);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -148,7 +157,6 @@ label > span {
   display: flex;
   justify-content: space-between;
   margin-bottom: 0.25rem;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
 output {
@@ -197,7 +205,7 @@ button:hover {
   gap: 0.5rem 0.75rem;
   min-height: 1.75rem;
   margin-bottom: 0.5rem;
-  color: #dbe7f0;
+  color: var(--texto);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -205,10 +213,10 @@ button:hover {
 .badge {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: #e5484d;
+  background: #d9502e;
   color: #fff;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .badge[hidden] {
@@ -234,7 +242,7 @@ button:hover {
   justify-content: center;
   gap: 1.25rem;
   margin-top: 0.5rem;
-  color: #dbe7f0;
+  color: var(--texto);
   font-size: 0.85rem;
 }
 
@@ -248,11 +256,11 @@ button:hover {
 }
 
 .punto.agrupado {
-  background: #3fbf6f;
+  background: #0f8a6c;
 }
 
 .punto.disperso {
-  background: #e5484d;
+  background: #d9502e;
 }
 
 /* ---------- Gráficos (issue #9) ---------- */
