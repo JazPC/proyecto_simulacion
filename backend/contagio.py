@@ -77,14 +77,15 @@ def _vecinos_dispersos(grilla: np.ndarray) -> np.ndarray:
     """Fracción de vecinos dispersos para todas las celdas a la vez.
 
     Vecindad de Moore (8 vecinos) con bordes circulares: la grilla se "envuelve"
-    como un toro, así ninguna celda tiene menos vecinos que otra.
+    como un toro, así ninguna celda tiene menos vecinos que otra. Acepta también
+    un lote de grillas con forma (k, n, n): opera sobre los dos últimos ejes.
     """
     total = np.zeros(grilla.shape, dtype=np.int16)
     for di in (-1, 0, 1):
         for dj in (-1, 0, 1):
             if di == 0 and dj == 0:
                 continue
-            total += np.roll(grilla, (di, dj), axis=(0, 1))
+            total += np.roll(grilla, (di, dj), axis=(-2, -1))
     return total / 8.0
 
 
@@ -103,14 +104,14 @@ def fraccion_vecinos_dispersos(grilla: np.ndarray, i: int, j: int) -> float:
     return total / 8.0
 
 
-def _prob_individual(grilla: np.ndarray, amenaza: float) -> np.ndarray:
+def _prob_individual(grilla: np.ndarray, amenaza: float | np.ndarray) -> np.ndarray:
     """Modelo A: probabilidad de estar disperso en el paso siguiente, sin mirar vecinos."""
     p_dispersar = P_DISPERSAR_BASE + P_DISPERSAR_AMENAZA * amenaza
     p_reagrupar = P_REAGRUPAR_MIN + (P_REAGRUPAR_BASE - P_REAGRUPAR_MIN) * (1.0 - amenaza)
     return np.where(grilla == DISPERSO, 1.0 - p_reagrupar, p_dispersar)
 
 
-def _prob_mayoria(grilla: np.ndarray, amenaza: float) -> np.ndarray:
+def _prob_mayoria(grilla: np.ndarray, amenaza: float | np.ndarray) -> np.ndarray:
     """Modelo B: mezcla la reacción individual con copiar a la mayoría de los vecinos."""
     f = _vecinos_dispersos(grilla)
     # Si hay empate exacto, la celda "copia" su propio estado.
@@ -120,7 +121,7 @@ def _prob_mayoria(grilla: np.ndarray, amenaza: float) -> np.ndarray:
     return (1.0 - PESO_MAYORIA) * _prob_individual(grilla, amenaza) + PESO_MAYORIA * mayoria
 
 
-def _prob_sigmoide(grilla: np.ndarray, amenaza: float) -> np.ndarray:
+def _prob_sigmoide(grilla: np.ndarray, amenaza: float | np.ndarray) -> np.ndarray:
     """Modelo C: sigmoide de vecinos + amenaza + inercia, centrada en 0.5."""
     f = _vecinos_dispersos(grilla)
     z = (
@@ -134,21 +135,25 @@ def _prob_sigmoide(grilla: np.ndarray, amenaza: float) -> np.ndarray:
 def paso_grilla(
     grilla: np.ndarray,
     modelo: str,
-    amenaza: float,
+    amenaza: float | np.ndarray,
     rng: np.random.Generator | None = None,
 ) -> np.ndarray:
     """Avanza un paso de la cadena de Markov: todas las celdas se actualizan a la vez.
 
     Args:
-        grilla: estado actual (0 = agrupado, 1 = disperso).
+        grilla: estado actual (0 = agrupado, 1 = disperso). También puede ser un
+            lote de grillas con forma (k, n, n), que se avanzan todas juntas.
         modelo: "A" (sin contagio), "B" (mayoría) o "C" (sigmoide ponderada).
-        amenaza: intensidad de la amenaza de pesca, entre 0 y 1.
+        amenaza: intensidad de la amenaza de pesca, entre 0 y 1. Con un lote
+            puede ser un array de k valores, uno por grilla.
         rng: generador aleatorio; si no se pasa se crea uno nuevo.
 
     Returns:
         La grilla nueva (la original no se modifica).
     """
-    amenaza = min(1.0, max(0.0, amenaza))
+    amenaza = np.clip(amenaza, 0.0, 1.0)
+    if amenaza.ndim == 1:
+        amenaza = amenaza[:, None, None]  # una amenaza por grilla del lote
     if modelo == "A":
         p = _prob_individual(grilla, amenaza)
     elif modelo == "B":
@@ -164,3 +169,8 @@ def paso_grilla(
 def fraccion_agrupada(grilla: np.ndarray) -> float:
     """Fracción de celdas agrupadas (lo que usa `motor.capturabilidad`)."""
     return float(np.mean(grilla == AGRUPADO))
+
+
+def fraccion_agrupada_lote(grillas: np.ndarray) -> np.ndarray:
+    """Como `fraccion_agrupada`, pero para un lote (k, n, n): devuelve k valores."""
+    return np.mean(grillas == AGRUPADO, axis=(-2, -1))

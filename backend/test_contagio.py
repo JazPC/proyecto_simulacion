@@ -66,3 +66,17 @@ def test_paso_no_modifica_la_grilla_original() -> None:
 def test_modelo_invalido() -> None:
     with pytest.raises(ValueError):
         paso_grilla(nueva_grilla(3, 0.5), "D", 0.5)
+
+
+@pytest.mark.parametrize("modelo", MODELOS)
+def test_lote_de_grillas_con_una_amenaza_por_grilla(modelo: str) -> None:
+    from backend.contagio import fraccion_agrupada_lote
+
+    rng = np.random.default_rng(6)
+    grillas = np.stack([nueva_grilla(N, 0.5, rng), nueva_grilla(N, 0.0, rng)])
+    amenazas = np.array([0.0, 1.0])
+    for _ in range(PASOS):
+        grillas = paso_grilla(grillas, modelo, amenazas, rng)
+    tranquila, amenazada = fraccion_agrupada_lote(grillas)
+    assert tranquila > 0.7
+    assert amenazada < 0.3
