@@ -38,8 +38,11 @@ pip install -r requirements.txt
 Desde la raíz del repo:
 
 ```bash
-uvicorn backend.api:app --reload
+python -m uvicorn backend.api:app --reload
 ```
+
+En Windows también se puede levantar la API haciendo doble clic en `iniciar_api.bat`,
+como alternativa al comando manual.
 
 - Chequeo de vida: <http://localhost:8000/health> → `{"status":"ok"}`
 - Documentación interactiva (Swagger): <http://localhost:8000/docs>
