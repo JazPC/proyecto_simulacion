@@ -4,10 +4,119 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulador de cardumen</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>Simulador de cardumen</h1>
-  <p id="estado-api">Conectando con la API…</p>
+  <header>
+    <h1>Simulador de cardumen</h1>
+    <p id="estado-api" class="estado">Conectando con la API…</p>
+  </header>
+
+  <main class="layout">
+    <!-- Columna izquierda: el cardumen y los gráficos -->
+    <section class="columna-peces">
+      <div class="lienzo">
+        <!-- La animación de las pelotitas se dibuja acá (issue #8) -->
+        <canvas id="grilla" width="600" height="600"></canvas>
+      </div>
+
+      <div class="graficos">
+        <!-- Placeholders para los gráficos (issues #8 y #9) -->
+        <figure class="grafico">
+          <figcaption>Población en el tiempo</figcaption>
+          <div id="chartPoblacion" class="grafico-area"></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption>Probabilidad de colapso por modelo</figcaption>
+          <div id="chartColapso" class="grafico-area"></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption>Población final por modelo</figcaption>
+          <div id="chartPoblacionFinal" class="grafico-area"></div>
+        </figure>
+        <figure class="grafico">
+          <figcaption>Fracción agrupada (capturabilidad)</figcaption>
+          <div id="chartCapturabilidad" class="grafico-area"></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Columna derecha: configuración -->
+    <aside class="columna-config">
+      <form id="formParametros" onsubmit="return false">
+        <fieldset>
+          <legend>Población</legend>
+          <label title="Qué tan rápido se reproduce el cardumen sin límites ni pesca">
+            <span>r0 <output for="r0"></output></span>
+            <input type="range" id="r0" name="r0" min="0" max="2" step="0.05" value="0.5">
+          </label>
+          <label title="Población inicial, como fracción de la capacidad máxima del ecosistema">
+            <span>p0 <output for="p0"></output></span>
+            <input type="range" id="p0" name="p0" min="0" max="1" step="0.05" value="0.8">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Pesca y clima</legend>
+          <label title="Esfuerzo de pesca: cuánto se pesca por período">
+            <span>F <output for="F"></output></span>
+            <input type="range" id="F" name="F" min="0" max="2" step="0.05" value="0.2">
+          </label>
+          <label title="Cada cuántos pasos ocurre un lance de pesca">
+            <span>freq_lances <output for="freq_lances"></output></span>
+            <input type="range" id="freq_lances" name="freq_lances" min="0" max="60" step="1" value="6">
+          </label>
+          <label title="Intensidad del estrés térmico por cambio climático al final de la simulación">
+            <span>estres_max <output for="estres_max"></output></span>
+            <input type="range" id="estres_max" name="estres_max" min="0" max="1" step="0.05" value="0.5">
+          </label>
+          <label title="Cuánto le pega el estrés al crecimiento del cardumen">
+            <span>w <output for="w"></output></span>
+            <input type="range" id="w" name="w" min="0" max="1" step="0.05" value="0.5">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cardumen</legend>
+          <label title="Cómo se contagian los peces el comportamiento de huir entre vecinos">
+            <span>modelo</span>
+            <select id="modelo" name="modelo">
+              <option value="A">A — sin contagio</option>
+              <option value="B">B — contagio por mayoría</option>
+              <option value="C">C — contagio ponderado</option>
+            </select>
+          </label>
+          <label title="Tamaño de la grilla de subgrupos del cardumen">
+            <span>n_grilla <output for="n_grilla"></output></span>
+            <input type="range" id="n_grilla" name="n_grilla" min="2" max="50" step="1" value="20">
+          </label>
+          <label title="Probabilidad de que cada subgrupo arranque disperso">
+            <span>p_inicial_disperso <output for="p_inicial_disperso"></output></span>
+            <input type="range" id="p_inicial_disperso" name="p_inicial_disperso" min="0" max="1" step="0.05" value="0.2">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Simulación</legend>
+          <label title="Cantidad de pasos de tiempo que dura la simulación">
+            <span>horizonte <output for="horizonte"></output></span>
+            <input type="range" id="horizonte" name="horizonte" min="10" max="500" step="10" value="60">
+          </label>
+          <label title="Cuántas veces se repite la simulación al azar para estimar el riesgo">
+            <span>n_corridas <output for="n_corridas"></output></span>
+            <input type="range" id="n_corridas" name="n_corridas" min="10" max="2000" step="10" value="200">
+          </label>
+        </fieldset>
+
+        <div class="botones">
+          <button type="button" id="btnSimular">Simular</button>
+          <button type="button" id="btnLance">Lance de pesca ahora</button>
+          <button type="button" id="btnComparar">Correr Monte Carlo y comparar</button>
+        </div>
+      </form>
+    </aside>
+  </main>
+
   <script src="charts.js"></script>
   <script src="app.js"></script>
 </body>

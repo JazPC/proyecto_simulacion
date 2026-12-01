@@ -1,0 +1,189 @@
+:root {
+  --fondo: #f4f7fa;
+  --panel: #ffffff;
+  --borde: #d5dde5;
+  --texto: #1d2a36;
+  --texto-suave: #5b6b7a;
+  --acento: #1f6fb2;
+  --acento-hover: #185a91;
+  --agua: #0b2a40;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+  background: var(--panel);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.estado {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- Layout de dos columnas ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}
+
+/* ---------- Columna izquierda ---------- */
+
+.lienzo {
+  background: var(--agua);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+#grilla {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  margin: 0 auto;
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.grafico {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.grafico figcaption {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.grafico-area {
+  min-height: 220px;
+  border: 1px dashed var(--borde);
+  border-radius: 4px;
+}
+
+/* ---------- Columna derecha ---------- */
+
+.columna-config {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 1rem;
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+}
+
+@media (max-width: 900px) {
+  .columna-config {
+    position: static;
+  }
+}
+
+fieldset {
+  border: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+legend {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  margin-bottom: 0.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  cursor: help;
+}
+
+label > span {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+output {
+  font-weight: 600;
+  color: var(--acento);
+}
+
+input[type="range"],
+select {
+  width: 100%;
+}
+
+select {
+  padding: 0.35rem;
+  font: inherit;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+}
+
+.botones {
+  display: grid;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--acento);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--acento-hover);
+}
