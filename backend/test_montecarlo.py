@@ -58,3 +58,27 @@ def test_corrida_individual_devuelve_trayectoria_completa() -> None:
 def test_modelo_invalido() -> None:
     with pytest.raises(ValueError):
         correr_monte_carlo({}, "D", 10)
+
+
+def _corrida(devolver_grillas: bool, semilla: int = 7):
+    return corrida_individual(
+        r0=0.5, p0=0.8, F=0.2, estres_max=0.5, w=0.5, horizonte=20, modelo="C",
+        n_grilla=8, p_inicial_disperso=0.3, freq_lances=4,
+        rng=np.random.default_rng(semilla), devolver_grillas=devolver_grillas,
+    )
+
+
+def test_devolver_grillas_ultima_fraccion_coincide_con_ultima_grilla() -> None:
+    from backend.contagio import fraccion_agrupada
+
+    res = _corrida(devolver_grillas=True)
+    assert len(res["trayectoria"]) == 21
+    assert len(res["grillas"]) == len(res["fraccion_agrupada"]) == 20
+    ultima = np.array(res["grillas"][-1])
+    assert ultima.shape == (8, 8)
+    assert set(np.unique(ultima)) <= {0, 1}
+    assert res["fraccion_agrupada"][-1] == fraccion_agrupada(ultima)
+
+
+def test_devolver_grillas_no_cambia_la_trayectoria() -> None:
+    assert _corrida(devolver_grillas=True)["trayectoria"] == _corrida(devolver_grillas=False)

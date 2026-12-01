@@ -56,7 +56,8 @@ def corrida_individual(
     freq_lances: int,
     rng: np.random.Generator,
     olas: Sequence[bool] | None = None,
-) -> list[float]:
+    devolver_grillas: bool = False,
+) -> list[float] | dict[str, Any]:
     """Una simulación completa: contagio en la grilla + motor poblacional.
 
     En cada paso se calcula la amenaza de pesca: vale 1.0 cuando hay lance
@@ -73,18 +74,35 @@ def corrida_individual(
         freq_lances: cada cuántos pasos hay un lance de pesca (0 = nunca).
         rng: generador aleatorio para la grilla.
         olas: un booleano por paso indicando si hay ola de calor (None = ninguna).
+        devolver_grillas: si es True, devuelve también las grillas y las
+            fracciones agrupadas de cada paso (para animar en el frontend).
 
     Returns:
-        La trayectoria de población (horizonte + 1 valores, empezando por p0).
+        Si devolver_grillas es False: la trayectoria de población (horizonte + 1
+        valores, empezando por p0).
+        Si es True: un diccionario con
+        - "trayectoria": lo mismo que arriba.
+        - "grillas": horizonte grillas, la de después de cada paso, como listas
+          de listas de 0/1 (0 = agrupado, 1 = disperso).
+        - "fraccion_agrupada": horizonte valores, uno por grilla.
     """
     if olas is not None and len(olas) != horizonte:
         raise ValueError(f"olas tiene {len(olas)} valores, se esperaban {horizonte}")
     olas_lote = np.zeros((1, horizonte), dtype=bool) if olas is None else np.array([olas], dtype=bool)
 
-    fracciones = _fracciones_en_lote(
-        modelo, n_grilla, p_inicial_disperso, freq_lances, olas_lote, rng
-    )[0]
-    return motor.simular(r0, p0, F, estres_max, w, horizonte, fracciones.tolist())
+    fracciones_lote, grillas_lote = _fracciones_en_lote(
+        modelo, n_grilla, p_inicial_disperso, freq_lances, olas_lote, rng,
+        guardar_grillas=devolver_grillas,
+    )
+    fracciones = fracciones_lote[0].tolist()
+    trayectoria = motor.simular(r0, p0, F, estres_max, w, horizonte, fracciones)
+    if not devolver_grillas:
+        return trayectoria
+    return {
+        "trayectoria": trayectoria,
+        "grillas": [g[0].tolist() for g in grillas_lote],
+        "fraccion_agrupada": fracciones,
+    }
 
 
 def _fracciones_en_lote(
@@ -94,7 +112,8 @@ def _fracciones_en_lote(
     freq_lances: int,
     olas: np.ndarray,
     rng: np.random.Generator,
-) -> np.ndarray:
+    guardar_grillas: bool = False,
+) -> tuple[np.ndarray, list[np.ndarray]]:
     """Corre la capa de contagio para k corridas a la vez.
 
     Avanzar las k grillas juntas como un array (k, n, n) es mucho más rápido que
@@ -102,13 +121,17 @@ def _fracciones_en_lote(
 
     Args:
         olas: matriz booleana (k, horizonte): si hay ola de calor en cada paso.
+        guardar_grillas: si es True, guarda el lote de grillas de cada paso.
 
     Returns:
-        Matriz (k, horizonte) con la fracción agrupada de cada corrida en cada paso.
+        - Matriz (k, horizonte) con la fracción agrupada de cada corrida en cada paso.
+        - Lista con el lote (k, n, n) de grillas después de cada paso (vacía si
+          guardar_grillas es False).
     """
     k, horizonte = olas.shape
     grillas = (rng.random((k, n_grilla, n_grilla)) < p_inicial_disperso).astype(np.int8)
     fracciones = np.empty((k, horizonte))
+    historial: list[np.ndarray] = []
     amenaza = np.zeros(k)
     for t in range(horizonte):
         if freq_lances > 0 and t % freq_lances == 0:
@@ -116,9 +139,11 @@ def _fracciones_en_lote(
         amenaza = np.where(olas[:, t], np.maximum(amenaza, AMENAZA_OLA), amenaza)
         grillas = contagio.paso_grilla(grillas, modelo, amenaza, rng)
         fracciones[:, t] = contagio.fraccion_agrupada_lote(grillas)
+        if guardar_grillas:
+            historial.append(grillas)  # paso_grilla crea un array nuevo, no hace falta copiar
         amenaza = amenaza * DECAIMIENTO_AMENAZA
         amenaza[amenaza < AMENAZA_MINIMA] = 0.0
-    return fracciones
+    return fracciones, historial
 
 
 def correr_monte_carlo(
@@ -177,7 +202,7 @@ def correr_monte_carlo(
 
     # Equivale a llamar corrida_individual n_corridas veces, pero con todas las
     # grillas avanzando juntas (si no, B y C no entran en el tiempo pedido).
-    fracciones = _fracciones_en_lote(
+    fracciones, _ = _fracciones_en_lote(
         modelo,
         int(p["n_grilla"]),
         p["p_inicial_disperso"],
