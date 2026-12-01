@@ -16,8 +16,17 @@
     <!-- Columna izquierda: el cardumen y los gráficos -->
     <section class="columna-peces">
       <div class="lienzo">
-        <!-- La animación de las pelotitas se dibuja acá (issue #8) -->
+        <div class="barra-corrida">
+          <span id="badgeCorrida" class="badge" hidden>Pesca intensa (lance en cada paso)</span>
+          <span id="estadoCorrida" aria-live="polite">Tocá "Simular" para arrancar.</span>
+        </div>
+        <p id="mensajeError" class="error" role="alert" hidden></p>
+        <!-- Animación del cardumen: una pelotita por subgrupo -->
         <canvas id="grilla" width="600" height="600"></canvas>
+        <div class="leyenda">
+          <span><i class="punto agrupado"></i>agrupado</span>
+          <span><i class="punto disperso"></i>disperso</span>
+        </div>
       </div>
 
       <div class="graficos">

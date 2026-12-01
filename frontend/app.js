@@ -1,7 +1,34 @@
 // Lógica principal del frontend.
-// Por ahora: chequea que la API responda y muestra el valor de cada slider.
-// La simulación y los botones se conectan en las issues #8 y #9.
+// - Chequea que la API responda.
+// - Muestra el valor de cada slider.
+// - Botones "Simular" y "Lance de pesca ahora": piden /simular y animan la grilla.
+// El botón "Correr Monte Carlo y comparar" y los gráficos van en la issue #9.
 const API_URL = "http://localhost:8000";
+
+const MS_POR_FRAME = 150;
+const COLOR_AGRUPADO = "#3fbf6f";
+const COLOR_DISPERSO = "#e5484d";
+const COLOR_FONDO = "#0b2a40";
+
+const CAMPOS_NUMERICOS = [
+  "r0", "p0", "F", "estres_max", "w", "horizonte",
+  "n_grilla", "p_inicial_disperso", "freq_lances",
+];
+const CAMPOS_ENTEROS = new Set(["horizonte", "n_grilla", "freq_lances"]);
+
+const canvas = document.getElementById("grilla");
+const ctx = canvas.getContext("2d");
+const estadoCorrida = document.getElementById("estadoCorrida");
+const badgeCorrida = document.getElementById("badgeCorrida");
+const mensajeError = document.getElementById("mensajeError");
+
+// Estado de la animación en curso.
+let timerAnimacion = null;
+// Cada clic incrementa este número; si llega la respuesta de un pedido viejo
+// (porque el usuario volvió a tocar un botón), se descarta.
+let idCorrida = 0;
+
+// ---------- API ----------
 
 async function chequearApi() {
   const estado = document.getElementById("estado-api");
@@ -12,6 +39,47 @@ async function chequearApi() {
   } catch (err) {
     estado.textContent = "No se pudo conectar con la API (¿está corriendo uvicorn?)";
   }
+}
+
+// Arma un mensaje legible a partir de un 422 de FastAPI/pydantic.
+function describirErrorValidacion(datos) {
+  if (!datos || !Array.isArray(datos.detail)) return "Parámetros inválidos.";
+  return datos.detail
+    .map((e) => `${e.loc[e.loc.length - 1]}: ${e.msg}`)
+    .join("\n");
+}
+
+async function pedirSimulacion(parametros) {
+  let resp;
+  try {
+    resp = await fetch(`${API_URL}/simular`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parametros),
+    });
+  } catch (err) {
+    throw new Error("No se pudo conectar con la API. ¿Está corriendo uvicorn en el puerto 8000?");
+  }
+  if (resp.status === 422) {
+    const datos = await resp.json().catch(() => null);
+    throw new Error(`La API rechazó los parámetros:\n${describirErrorValidacion(datos)}`);
+  }
+  if (!resp.ok) {
+    throw new Error(`La API respondió con un error (${resp.status}).`);
+  }
+  return resp.json();
+}
+
+// ---------- Formulario ----------
+
+function leerParametros() {
+  const parametros = {};
+  for (const campo of CAMPOS_NUMERICOS) {
+    const valor = document.getElementById(campo).value;
+    parametros[campo] = CAMPOS_ENTEROS.has(campo) ? parseInt(valor, 10) : parseFloat(valor);
+  }
+  parametros.modelo = document.getElementById("modelo").value;
+  return parametros;
 }
 
 // Muestra al lado de cada slider el valor elegido, y lo actualiza al moverlo.
@@ -25,5 +93,92 @@ function conectarSliders() {
   });
 }
 
+// ---------- Dibujo ----------
+
+function limpiarCanvas() {
+  ctx.fillStyle = COLOR_FONDO;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// Dibuja una pelotita por celda: verde si está agrupada, roja si está dispersa.
+function dibujarGrilla(grilla) {
+  limpiarCanvas();
+  const n = grilla.length;
+  const lado = canvas.width / n;
+  const radio = lado * 0.4;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      ctx.fillStyle = grilla[i][j] === 1 ? COLOR_DISPERSO : COLOR_AGRUPADO;
+      ctx.beginPath();
+      ctx.arc(j * lado + lado / 2, i * lado + lado / 2, radio, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+function porcentaje(x) {
+  return `${(x * 100).toFixed(1)} %`;
+}
+
+// ---------- Animación ----------
+
+function cancelarAnimacion() {
+  if (timerAnimacion !== null) {
+    clearInterval(timerAnimacion);
+    timerAnimacion = null;
+  }
+}
+
+function animar(resultado) {
+  cancelarAnimacion();
+  const { trayectoria, grillas, fraccion_agrupada: fracciones } = resultado;
+  const total = grillas.length;
+  let paso = 0;
+
+  const mostrarPaso = () => {
+    dibujarGrilla(grillas[paso]);
+    // grillas[paso] es el estado después del paso, así que va con trayectoria[paso + 1].
+    estadoCorrida.textContent =
+      `Paso ${paso + 1} / ${total} · Población: ${porcentaje(trayectoria[paso + 1])}` +
+      ` · Agrupado: ${porcentaje(fracciones[paso])}`;
+    paso++;
+    if (paso >= total) {
+      cancelarAnimacion();
+      estadoCorrida.textContent += " · Terminó";
+    }
+  };
+
+  mostrarPaso();
+  if (paso < total) timerAnimacion = setInterval(mostrarPaso, MS_POR_FRAME);
+}
+
+async function correr({ pescaIntensa }) {
+  const miId = ++idCorrida;
+  cancelarAnimacion();
+  mensajeError.hidden = true;
+  badgeCorrida.hidden = !pescaIntensa;
+  estadoCorrida.textContent = "Simulando…";
+
+  const parametros = leerParametros();
+  if (pescaIntensa) parametros.freq_lances = 1; // solo para esta corrida, no toca el slider
+
+  try {
+    const resultado = await pedirSimulacion(parametros);
+    if (miId !== idCorrida) return; // llegó tarde: ya se pidió otra corrida
+    animar(resultado);
+  } catch (err) {
+    if (miId !== idCorrida) return;
+    mensajeError.textContent = err.message;
+    mensajeError.hidden = false;
+    estadoCorrida.textContent = "La corrida no se pudo hacer.";
+  }
+}
+
+// ---------- Inicio ----------
+
+document.getElementById("btnSimular").addEventListener("click", () => correr({ pescaIntensa: false }));
+document.getElementById("btnLance").addEventListener("click", () => correr({ pescaIntensa: true }));
+
+limpiarCanvas();
 conectarSliders();
 chequearApi();
