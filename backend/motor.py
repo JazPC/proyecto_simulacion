@@ -11,6 +11,8 @@ capturabilidad, que depende de qué tan agrupado está el cardumen.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 Q_DISPERSO: float = 0.5
 """Capturabilidad cuando todo el cardumen está disperso (más difícil de pescar)."""
 
@@ -63,3 +65,60 @@ def paso_euler(p: float, r: float, F: float, q: float, dt: float = 1.0) -> float
     """
     dp = r * p * (1.0 - p) - q * F * p
     return max(0.0, p + dt * dp)
+
+
+def simular(
+    r0: float,
+    p0: float,
+    F: float,
+    estres_max: float,
+    w: float,
+    horizonte: int,
+    fraccion_agrupado: float | Sequence[float] = 1.0,
+    dt: float = 1.0,
+) -> list[float]:
+    """Corre la simulación completa y devuelve cómo evoluciona la población.
+
+    En cada paso t (de 0 a horizonte-1) el estrés va creciendo de a poco:
+    arranca en 0 y se acerca a `estres_max` al final, como el cambio climático,
+    que empeora con el tiempo en vez de pegar parejo desde el principio.
+
+    Args:
+        r0: qué tan rápido se reproducen los peces cuando no hay estrés.
+        p0: población inicial, como fracción de la capacidad de carga (1.0 = lleno).
+        F: cuánto se pesca (esfuerzo de pesca). 0 = no se pesca nada.
+        estres_max: el estrés ambiental al que se llega al final (0 a 1).
+        w: cuánto le afecta el estrés al crecimiento (0 = nada, 1 = mucho).
+        horizonte: cantidad de pasos de tiempo a simular.
+        fraccion_agrupado: qué parte del cardumen está agrupada (0 a 1). Puede ser
+            un número fijo para toda la corrida, o una lista con un valor por paso
+            (largo = horizonte), que es lo que va a dar la capa de contagio.
+        dt: tamaño de cada paso de tiempo.
+
+    Returns:
+        La trayectoria de población: horizonte + 1 valores, empezando por p0.
+
+    Raises:
+        ValueError: si horizonte es negativo o la lista de fracciones no tiene
+            un valor por paso.
+    """
+    if horizonte < 0:
+        raise ValueError("horizonte no puede ser negativo")
+    if isinstance(fraccion_agrupado, (int, float)):
+        fracciones: Sequence[float] = [float(fraccion_agrupado)] * horizonte
+    else:
+        fracciones = fraccion_agrupado
+        if len(fracciones) != horizonte:
+            raise ValueError(
+                f"fraccion_agrupado tiene {len(fracciones)} valores, se esperaban {horizonte}"
+            )
+
+    trayectoria = [p0]
+    p = p0
+    for t in range(horizonte):
+        estres_efectivo = estres_max * (t / horizonte)
+        r = r_efectivo(r0, estres_efectivo, w)
+        q = capturabilidad(fracciones[t])
+        p = paso_euler(p, r, F, q, dt)
+        trayectoria.append(p)
+    return trayectoria
