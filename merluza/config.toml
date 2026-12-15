@@ -1,0 +1,55 @@
+# Parámetros del modelo de merluza común, stock sur de 41° S.
+# Único archivo de parámetros. Cada valor lleva su fuente (según ENCARGO_modelo_merluza.md)
+# o la marca SUPUESTO / CÁLCULO PROPIO.
+# Edades: 1, 2, 3, 4, 5, 6, 7+  (siempre en ese orden).
+# Unidades: peces en miles, pesos en kg  ->  miles x kg = toneladas.
+
+[archivos]
+tabla11 = "datos/tabla11_efectivo_sur.csv"            # INIDEP ITO 047/25, Tabla 11: BT, BR, R (1986-2024)
+tabla12 = "datos/tabla12_numeros_edad_y_F.csv"        # INIDEP ITO 047/25, Tabla 12: N por edad (1986-2024) y f de Tabla 11
+desembarques = "datos/desembarques_mensuales_merluza.csv"  # MAGyP, desembarques mensuales por zona
+salidas = "salidas"
+
+[biologia]
+M_anual = 0.3          # mortalidad natural por año, todas las edades. ITO 047/25, Tabla 6
+# Pesos medios por edad (kg), ambos sexos, promedio 1996-2011. Renzi y Santos (2018), INIDEP II 012/18
+peso_enero = [0.044, 0.160, 0.351, 0.613, 0.925, 1.272, 1.898]
+peso_julio = [0.103, 0.264, 0.495, 0.790, 1.124, 1.483, 2.113]
+# Proporción de maduros por edad. ITO 047/25, Tabla 6 (cita a Suby y Santos 2024)
+maduros = [0.000, 0.103, 0.893, 0.997, 1.000, 1.000, 1.000]
+edad_desovante_grande = 5      # desovante grande = edad 5 o más (ENCARGO)
+frac_min_desovantes_grandes = 0.18   # punto de referencia INIDEP (ENCARGO)
+umbral_BR_t = 600000           # umbral de biomasa reproductiva, medida al 1 de enero
+
+[reclutamiento]
+# ln R ~ AR(1). ITO 047/25, Tabla 11 (1986-2024), según ENCARGO.
+media_miles = 2430000   # media de R = 2.430 millones de peces de edad 1
+sigma = 0.28            # desvío de ln R (marginal). La innovación del AR(1) es sigma*sqrt(1-rho^2)
+rho = 0.52              # autocorrelación de ln R con rezago 1
+
+[selectividad]
+# CÁLCULO PROPIO (no es un dato publicado), ENCARGO: mediana 2005-2023 de S despejada de
+# N(a+1,t+1) = N(a,t) exp(-(M + f(t) S(a))) con Tabla 12 y f de Tabla 11.
+# Edades 6 y 7+ no se pueden estimar: se usa 1,00.
+mediana_por_edad = [0.27, 0.87, 0.99, 1.00, 1.00, 1.00, 1.00]
+anios_estimacion = [2005, 2023]
+# "logistica": curva ajustada por mínimos cuadrados a mediana_por_edad (edades 1 a 5).
+# "empirica": usa mediana_por_edad tal cual.
+forma = "logistica"
+
+[pesca]
+# Perfil mensual de desembarques zona S 41, % del año (cálculo propio con datos MAGyP, ENCARGO).
+# Ene ... Dic. En la validación reparte el f anual entre meses (no cambia la biomasa al 1 de enero,
+# porque la supervivencia anual depende solo de la suma de las F mensuales).
+perfil_historico_pct = [3.7, 6.9, 8.3, 8.4, 7.1, 5.8, 9.4, 8.8, 9.7, 12.3, 11.7, 7.8]
+F_mensual_max = 5.0    # cota numérica del buscador de F mensual (no es un parámetro biológico)
+
+[validacion]
+anio_inicio = 2015
+anio_fin = 2024
+# Validación exigente sugerida en el ENCARGO: S estimada con 2005-2019, proyección 2020-2024.
+fuera_muestra_estimacion = [2005, 2019]
+fuera_muestra_inicio = 2020
+
+[simulacion]
+semilla = 20260101   # semilla fija para el paso 1 de demostración
