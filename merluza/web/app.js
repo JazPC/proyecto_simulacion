@@ -84,9 +84,11 @@
     $("notaRiesgo").textContent = `Probabilidad de que la biomasa reproductiva quede bajo 600.000 t algún 1 de enero ` +
       `(± ${fmt(100 * z * r.ee_binomial, 1)} pp, ${override ? override.repeticiones : D.meta.repeticiones} repeticiones)`;
     const mg = margenes()[s.cal];
-    $("cifraMargen").textContent = "$ " + fmt(mg.margen / 1e9, 1) + " mil M";
-    $("notaMargen").textContent = `Ingreso $ ${fmt(mg.ingreso / 1e9, 1)} mil M menos costo de esfuerzo ` +
-      `$ ${fmt(mg.costo / 1e9, 1)} mil M por año (${fmt(mg.toneladas / 1000, 0)} mil t desembarcadas). Supuesto.`;
+    $("cifraMargen").textContent = "$ " + fmt(mg.margen / 1e9, 1);
+    $("unidadMargen").textContent = "miles de millones de pesos por año";
+    $("notaMargen").textContent = `Ingreso $ ${fmt(mg.ingreso / 1e9, 1)} menos costo de esfuerzo ` +
+      `$ ${fmt(mg.costo / 1e9, 1)} miles de millones de pesos por año (${fmt(mg.toneladas / 1000, 0)} mil t desembarcadas). ` +
+      `Sin tripulación. Supuesto.`;
     $("cifraColapsos").textContent = fmt(r.colapsos);
     const n = override ? override.repeticiones : D.meta.repeticiones;
     $("notaColapsos").textContent = r.colapsos
@@ -208,6 +210,7 @@
     let ymin = Math.min(...pts.map((d) => d.mg)), ymax = Math.max(...pts.map((d) => d.mg));
     const ypad = Math.max(1, (ymax - ymin) * 0.3);
     ymin -= ypad; ymax += ypad;
+    $("notaEjeCortado").hidden = !(ymin > 0);       // el eje no arranca en 0: se avisa en la página
     const x = (v) => m.l + (v - pmin) / (pmax - pmin) * (W - m.l - m.r);
     const y = (v) => H - m.b - (v - ymin) / (ymax - ymin) * (H - m.t - m.b);
     for (const v of ticks(ymin, ymax, 4)) {
@@ -216,8 +219,13 @@
     }
     for (const v of ticks(pmin * 100, pmax * 100, 5)) texto(svg, x(v / 100), H - m.b + 16, fmt(v, 0) + "%", { "text-anchor": "middle" });
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "eje" }, svg);
+    if (ymin > 0) {   // marca de corte del eje del margen (zigzag sobre el eje y)
+      const yb = H - m.b - 10;
+      el("path", { d: `M${m.l - 6},${yb + 4}L${m.l - 2},${yb - 2}L${m.l + 2},${yb + 4}L${m.l + 6},${yb - 2}`,
+                   fill: "none", stroke: "#E8935F", "stroke-width": 2 }, svg);
+    }
     texto(svg, (m.l + W - m.r) / 2, H - 4, "Probabilidad de caer bajo 600.000 t (2026-2035)", { "text-anchor": "middle", class: "titulo-eje" });
-    texto(svg, 14, (m.t + H - m.b) / 2, "margen, miles de M $/año", { class: "titulo-eje", "text-anchor": "middle", transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
+    texto(svg, 14, (m.t + H - m.b) / 2, "margen, miles de millones de $/año", { class: "titulo-eje", "text-anchor": "middle", transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
     for (const d of pts) {
       const color = d.c === elegido ? "#E8935F" : "#5FA8A3";
       el("line", { x1: x(Math.max(0, d.p - 1.96 * d.ee)), x2: x(Math.min(1, d.p + 1.96 * d.ee)), y1: y(d.mg), y2: y(d.mg), stroke: color, "stroke-width": 1.5, "stroke-opacity": 0.6 }, svg);
@@ -225,7 +233,7 @@
       texto(svg, x(d.p) + 11, y(d.mg) - 8, D.calendarios[d.c].etiqueta, { style: `fill:${d.c === elegido ? "#F5F2EA" : "#C9D9DB"}`, "font-weight": d.c === elegido ? 600 : 400 });
       const hit = el("circle", { cx: x(d.p), cy: y(d.mg), r: 16, fill: "transparent" }, svg);
       hit.addEventListener("mousemove", (ev) => mostrarTooltip(ev, `<b>${D.calendarios[d.c].etiqueta}</b><br>` +
-        `Riesgo ${pct(d.p)} (± ${fmt(196 * d.ee, 1)} pp)<br>Margen $ ${fmt(d.mg, 1)} mil M por año`));
+        `Riesgo ${pct(d.p)} (± ${fmt(196 * d.ee, 1)} pp)<br>Margen $ ${fmt(d.mg, 1)} miles de millones por año`));
       hit.addEventListener("mouseleave", ocultarTooltip);
       hit.addEventListener("click", () => { $("selCalendario").value = d.c; actualizar(); });
       c.style.pointerEvents = "none";

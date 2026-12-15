@@ -69,6 +69,14 @@
         <h3>Toneladas del cupo por mes <span class="nota-h3" id="calBarras"></span></h3>
         <div id="barrasMes" class="barras-mes"></div>
         <p id="leyendaMapa" class="nota-mapa"></p>
+        <div class="lectura">
+          <h4>Cómo leerlo</h4>
+          <ul>
+            <li><b>Barras:</b> el plan, parte del cupo por mes; naranja, el mes del reloj.</li>
+            <li><b>Barcos:</b> lo pescado en el ejemplo; menos que la barra si no alcanza la población.</li>
+            <li><b>Nov-abr:</b> desove; ahí actúa el agrupamiento si se prende.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -110,6 +118,7 @@
         <article class="tarjeta">
           <h3>Margen del año</h3>
           <p class="cifra" id="cifraMargen">–</p>
+          <p class="unidad-cifra" id="unidadMargen"></p>
           <p class="nota" id="notaMargen"></p>
         </article>
         <article class="tarjeta">
@@ -123,7 +132,8 @@
     <div class="resultados-grid">
       <article class="panel-oscuro">
         <h3>Margen contra riesgo</h3>
-        <p class="nota">Un punto por calendario en el escenario elegido; la barra es el intervalo del 95% del riesgo. Clic para elegir.</p>
+        <p class="nota">Un punto por calendario en el escenario elegido; la barra es el intervalo del 95% del riesgo. Clic para elegir.
+          <span id="notaEjeCortado" class="eje-cortado" hidden>Ojo: el eje del margen está cortado, no arranca en 0; las diferencias entre calendarios se ven más grandes de lo que son.</span></p>
         <svg id="dispersion" class="grafico" role="img" aria-label="Margen contra riesgo por calendario"></svg>
       </article>
       <section class="panel-oscuro recalcular" aria-label="Recalcular">

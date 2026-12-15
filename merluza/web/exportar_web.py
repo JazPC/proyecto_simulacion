@@ -11,6 +11,7 @@ datos_web.js tiene lo mismo que el JSON, para que la página funcione abierta co
 (los navegadores no dejan leer un .json local desde file://).
 
 Se vuelve a correr cuando cambia el modelo:   python exportar_web.py [--reps N]
+Si solo cambia la lista de supuestos:        python exportar_web.py --solo-supuestos
 """
 from __future__ import annotations
 
@@ -32,6 +33,24 @@ import paso5_montecarlo as mc  # noqa: E402
 import remociones as rem  # noqa: E402
 
 ETIQ_OTRAS = {0.0: "cero", 0.5: "mitad", 1.0: "base", 2.0: "doble"}
+
+
+# Supuestos que la página lista al pie (se declaran en la presentación).
+SUPUESTOS = [
+    "Selectividad logística estimada de la Tabla 12 (cálculo propio, no publicado).",
+    "El cupo se pesca entero desde 2026 (en 2024 fue 92% y en 2025 86%).",
+    "Otras remociones constantes, iguales al promedio 2022-2024 (cálculo propio), repartidas parejo por mes.",
+    "Tras un colapso la remoción se limita a f = 0,910 (máximo histórico, 1994).",
+    "Agrupamiento al desovar: multiplicador de capturabilidad nov-abr sin fuente (1,0 / 1,5 / 2,0).",
+    "Precio de muelle 700 / 900 / 1.100 $/kg: fuentes del sector, no oficial; 900 es punto intermedio.",
+    "Peso del costo 40-60% del ingreso del calendario parejo; esfuerzo proporcional a F de esfuerzo.",
+    "Tripulación NO incluida en el costo: no hay datos firmes (el sector cita cerca de 60% de la facturación "
+    "frente a 35% de referencia). Como sería un porcentaje del ingreso, en el caso base (cupo base, otras remociones "
+    "base, sin agrupamiento) no cambia el orden de los calendarios con 35% ni con 60%; con otras remociones dobles, "
+    "agrupamiento o cupo +20% puede invertir calendarios de margen parecido (ver test_exportar.py).",
+    "Estacionalidad del precio: un solo año de exportación (2025), sin datos de feb-may; solo sensibilidad.",
+    "Mapa, costa, plataforma y posiciones de peces y barcos: ilustrativos.",
+]
 
 
 def clave(calendario, cupo, otras, forma, mult) -> str:
@@ -155,17 +174,7 @@ def construir(n_rep: int) -> dict:
             "anios_enero": ctx.anios_enero,
             "fuentes": "INIDEP ITO 047/25 (Tablas 6, 9, 11, 12); Renzi y Santos (2018); Res. CFP 16/2025; "
                        "desembarques MAGyP; precios de exportación MAGyP/INDEC 2025.",
-            "supuestos": [
-                "Selectividad logística estimada de la Tabla 12 (cálculo propio, no publicado).",
-                "El cupo se pesca entero desde 2026 (en 2024 fue 92% y en 2025 86%).",
-                "Otras remociones constantes, iguales al promedio 2022-2024 (cálculo propio), repartidas parejo por mes.",
-                "Tras un colapso la remoción se limita a f = 0,910 (máximo histórico, 1994).",
-                "Agrupamiento al desovar: multiplicador de capturabilidad nov-abr sin fuente (1,0 / 1,5 / 2,0).",
-                "Precio de muelle 700 / 900 / 1.100 $/kg: fuentes del sector, no oficial; 900 es punto intermedio.",
-                "Peso del costo 40-60% del ingreso del calendario parejo; esfuerzo proporcional a F de esfuerzo.",
-                "Estacionalidad del precio: un solo año de exportación (2025), sin datos de feb-may; solo sensibilidad.",
-                "Mapa, costa, plataforma y posiciones de peces y barcos: ilustrativos.",
-            ],
+            "supuestos": SUPUESTOS,
         },
         "calendarios": {nc: {"etiqueta": cal.ETIQUETAS[nc], "fraccion_mes": [round(float(x), 5) for x in fr],
                              "toneladas_mes_t": {ncu: [round(float(x * c)) for x in fr] for ncu, c in cupos.items()}}
@@ -195,10 +204,16 @@ def main():
     ap.add_argument("--reps", type=int, default=cfg["web"]["repeticiones"])
     ap.add_argument("--solo-trayectorias", action="store_true",
                     help="rehace solo las trayectorias sobre el datos_web.json existente")
+    ap.add_argument("--solo-supuestos", action="store_true",
+                    help="actualiza solo la lista de supuestos del datos_web.json existente (sin correr el modelo)")
     args = ap.parse_args()
     n = args.reps
     t0 = time.perf_counter()
-    if args.solo_trayectorias:
+    if args.solo_supuestos:
+        datos = json.loads((AQUI / "datos_web.json").read_text(encoding="utf-8"))
+        n = datos["meta"]["repeticiones"]
+        datos["meta"]["supuestos"] = SUPUESTOS
+    elif args.solo_trayectorias:
         datos = json.loads((AQUI / "datos_web.json").read_text(encoding="utf-8"))
         n = datos["meta"]["repeticiones"]
         datos["trayectorias"] = trayectorias(Contexto(cfg, n))

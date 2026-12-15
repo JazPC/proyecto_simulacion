@@ -91,3 +91,39 @@ def test_guardar_escribe_json_y_js_iguales(tmp_path):
     assert js.startswith("window.DATOS_MERLUZA = ")
     assert json.loads(js[len("window.DATOS_MERLUZA = "):].rstrip().rstrip(";")) == datos
     assert json.loads((tmp_path / "datos_web.json").read_text(encoding="utf-8")) == datos
+
+
+def test_supuestos_del_json_al_dia(datos):
+    assert datos["meta"]["supuestos"] == ex.SUPUESTOS
+    assert any("Tripulación NO incluida" in s for s in ex.SUPUESTOS)
+
+
+def _orden_por_margen(datos, resto, precio_kg, peso, estacional, tripulacion):
+    """Mismo margen que app.js, restando además la tripulación como porcentaje del ingreso."""
+    mg = datos["margen"]
+    idx = [1 if v is None else v / mg["precio_exportacion_2025_promedio"] for v in mg["precio_exportacion_2025_usd_t"]]
+    if not estacional:
+        idx = [1] * 12
+    R = {c: datos["resultados"][f"{c}|{resto}"] for c in datos["calendarios"]}
+    I = {c: sum(t * precio_kg * 1000 * idx[m] for m, t in enumerate(r["toneladas_arg_mes_t"])) for c, r in R.items()}
+    E = {c: sum(r["esfuerzo_mes"]) for c, r in R.items()}
+    cu = peso * I["parejo"] / E["parejo"]
+    return sorted(R, key=lambda c: -(I[c] * (1 - tripulacion) - cu * E[c]))
+
+
+def test_tripulacion_no_cambia_el_orden_en_el_caso_base(datos):
+    """Respalda el supuesto de la página: en el caso base, sumar la tripulación (35% o 60% del ingreso)
+    no cambia el orden de los calendarios, para todo precio y peso del costo de los deslizadores."""
+    for precio in range(700, 1101, 50):
+        for peso in (0.40, 0.45, 0.50, 0.55, 0.60):
+            for est in (False, True):
+                sin = _orden_por_margen(datos, "base|base|todas|1.0", precio, peso, est, 0.0)
+                for trip in (0.35, 0.60):
+                    assert _orden_por_margen(datos, "base|base|todas|1.0", precio, peso, est, trip) == sin
+
+
+def test_tripulacion_puede_cambiar_el_orden_fuera_del_caso_base(datos):
+    """La salvedad del supuesto: con otras remociones dobles sí puede cambiar."""
+    resto = "base|doble|todas|1.0"
+    assert any(_orden_por_margen(datos, resto, 900, peso, False, 0.60) != _orden_por_margen(datos, resto, 900, peso, False, 0.0)
+               for peso in (0.40, 0.45, 0.50, 0.55, 0.60))
