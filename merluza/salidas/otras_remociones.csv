@@ -1,0 +1,5 @@
+escenario,factor,otras_t,remocion_total_cupo_base_t,remocion_total_cupo_mas20_t,pct_controlado_cupo_base,suma_F_2024,BR_enero_2025_t
+cero,0.0,0,370000,444000,100.0,0.254,1070572
+mitad,0.5,112942,482942,556942,76.6,0.373,959083
+base,1.0,225884,595884,669884,62.1,0.505,848216
+doble,2.0,451767,821767,895767,45.0,0.828,628966

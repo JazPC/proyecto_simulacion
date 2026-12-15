@@ -49,7 +49,23 @@ F_mensual_max = 5.0    # cota numérica del buscador de F mensual (no es un par�
 [cupo]
 base_t = 370000          # cupo (CMP) 2026 del stock sur. Resolución CFP 16/2025
 incremento_pct = 20      # escenario de cupo +20% (ENCARGO)
-fraccion_pescada = 1.0   # SUPUESTO de diseño: el cupo se pesca entero (en 2024 fue 92%: 293.970 de 319.000)
+fraccion_pescada = 1.0   # SUPUESTO de diseño, horizonte 2026-2035: el cupo se pesca entero (ENCARGO)
+# Años previos al horizonte, con su cupo real y la fracción realmente desembarcada (zona S 41):
+historicos_t = { "2024" = 319000, "2025" = 339000 }   # CMP 2024 y 2025 (ENCARGO)
+# 2024: 293.970 / 319.000 = 0,92 (desembarque S41, igual al desembarque argentino de la composición)
+# 2025: 292.286 / 339.000 = 0,86 (desembarque S41 2025, 12 meses completos, desembarques_mensuales_merluza.csv)
+fraccion_pescada_historica = { "2024" = 0.92, "2025" = 0.86 }
+
+[otras_remociones]
+# Remociones que no controla el cupo: otros países + descarte + captura incidental de langostino
+# (columna remociones_fuera_del_desembarque_argentino_t de captura_total_composicion.csv).
+# SUPUESTO base (ENCARGO): constantes, iguales al promedio de estos años, calculado desde el CSV.
+anios_promedio = [2022, 2024]
+valor_encargo_t = 226000            # valor aproximado del ENCARGO, solo para comparar
+factores_escenario = [0.0, 0.5, 1.0, 2.0]   # 0, mitad, base, doble (ENCARGO)
+# SUPUESTO: no hay datos de su reparto mensual; se reparten parejo (1/12 por mes), con la misma
+# selectividad que la pesca argentina (la S se estimó sobre la captura total).
+reparto = "parejo"
 
 [calendarios]
 # Todos parten del perfil histórico ([pesca].perfil_historico_pct), salvo el parejo (ENCARGO).
