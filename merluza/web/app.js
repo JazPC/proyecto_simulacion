@@ -117,7 +117,7 @@
     svg.innerHTML = "";
     const W = svg.clientWidth || 600, H = svg.clientHeight || 280;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const m = { l: 56, r: 16, t: 10, b: 34 };
+    const m = { l: 56, r: 16, t: 12, b: 58 };
     const r = resultado($("selCalendario").value);
     const anios = override ? override.anios_enero : D.meta.anios_enero;
     const P = r.BR_percentiles_t;
@@ -156,28 +156,29 @@
     banda(P.p10, P.p90, "--banda-ext");
     banda(P.p25, P.p75, "--banda-int");
     const med = corte(P.p50);
-    if (med.length > 1) el("path", { d: med.map(([t, v], i) => `${i ? "L" : "M"}${x(t)},${y(v)}`).join(""), fill: "none", stroke: "#1B7373", "stroke-width": 2.5 }, svg);
+    if (med.length > 1) el("path", { d: med.map(([t, v], i) => `${i ? "L" : "M"}${x(t)},${y(v)}`).join(""), fill: "none", stroke: "#F5F2EA", "stroke-width": 2.5 }, svg);
     // trayectoria de ejemplo, en los 1 de enero ya alcanzados por el reloj
     const nE = Math.floor(S.idx / 12) + 1;
     const ptsT = trEnero.slice(0, nE);
-    if (ptsT.length > 1) el("path", { d: ptsT.map((v, i) => `${i ? "L" : "M"}${x(anios[0] + i)},${y(v)}`).join(""), fill: "none", stroke: "#12303F", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, svg);
-    ptsT.forEach((v, i) => el("circle", { cx: x(anios[0] + i), cy: y(v), r: 2.5, fill: "#12303F" }, svg));
+    if (ptsT.length > 1) el("path", { d: ptsT.map((v, i) => `${i ? "L" : "M"}${x(anios[0] + i)},${y(v)}`).join(""), fill: "none", stroke: "#E8935F", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
+    ptsT.forEach((v, i) => el("circle", { cx: x(anios[0] + i), cy: y(v), r: 2.6, fill: "#E8935F" }, svg));
     // umbral
     const u = D.meta.umbral_BR_t;
     el("line", { x1: m.l, x2: W - m.r, y1: y(u), y2: y(u), class: "umbral" }, svg);
-    texto(svg, W - m.r, y(u) - 6, "600.000 t", { "text-anchor": "end", class: "etiqueta-umbral" });
+    texto(svg, m.l + 6, y(u) + 16, "Umbral 600.000 t", { class: "etiqueta-umbral" });
     // reloj
-    el("line", { x1: x(tAhora), x2: x(tAhora), y1: m.t, y2: H - m.b, stroke: "#B8561F", "stroke-width": 1, "stroke-opacity": 0.6 }, svg);
+    el("line", { x1: x(tAhora), x2: x(tAhora), y1: m.t, y2: H - m.b, stroke: "#F5F2EA", "stroke-width": 1, "stroke-opacity": 0.35 }, svg);
     // leyenda
-    const ley = el("g", { transform: `translate(${m.l + 8},${m.t + 6})` }, svg);
-    [["--banda-ext", "10-90"], ["--banda-int", "25-75"]].forEach(([c, t], i) => {
-      el("rect", { x: i * 70, y: 0, width: 14, height: 10, fill: `var(${c})` }, ley);
-      texto(ley, i * 70 + 18, 9, t);
+    const ley = el("g", { transform: `translate(${m.l},${H - 14})` }, svg);
+    [["--banda-ext", "80% de las repeticiones (p10-p90)"], ["--banda-int", "50% (p25-p75)"]].forEach(([c, t], i) => {
+      const x0 = [0, 230][i];
+      el("rect", { x: x0, y: -9, width: 16, height: 11, rx: 2, fill: `var(${c})` }, ley);
+      texto(ley, x0 + 22, 1, t);
     });
-    el("line", { x1: 140, x2: 156, y1: 5, y2: 5, stroke: "#1B7373", "stroke-width": 2.5 }, ley);
-    texto(ley, 160, 9, "mediana");
-    el("line", { x1: 222, x2: 238, y1: 5, y2: 5, stroke: "#12303F", "stroke-width": 1.3, "stroke-dasharray": "4 3" }, ley);
-    texto(ley, 242, 9, "trayectoria de ejemplo");
+    el("line", { x1: 350, x2: 368, y1: -4, y2: -4, stroke: "#F5F2EA", "stroke-width": 2.5 }, ley);
+    texto(ley, 374, 1, "Mediana");
+    el("line", { x1: 440, x2: 458, y1: -4, y2: -4, stroke: "#E8935F", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, ley);
+    texto(ley, 464, 1, "Trayectoria de ejemplo");
     // tooltip
     const capa = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
     capa.addEventListener("mousemove", (ev) => {
@@ -218,10 +219,10 @@
     texto(svg, (m.l + W - m.r) / 2, H - 4, "Probabilidad de caer bajo 600.000 t (2026-2035)", { "text-anchor": "middle", class: "titulo-eje" });
     texto(svg, 14, (m.t + H - m.b) / 2, "margen, miles de M $/año", { class: "titulo-eje", "text-anchor": "middle", transform: `rotate(-90 14 ${(m.t + H - m.b) / 2})` });
     for (const d of pts) {
-      const color = d.c === elegido ? "#B8561F" : "#1B7373";
+      const color = d.c === elegido ? "#E8935F" : "#5FA8A3";
       el("line", { x1: x(Math.max(0, d.p - 1.96 * d.ee)), x2: x(Math.min(1, d.p + 1.96 * d.ee)), y1: y(d.mg), y2: y(d.mg), stroke: color, "stroke-width": 1.5, "stroke-opacity": 0.6 }, svg);
-      const c = el("circle", { cx: x(d.p), cy: y(d.mg), r: d.c === elegido ? 8 : 6, fill: color, stroke: "#F5F2EA", "stroke-width": 2 }, svg);
-      texto(svg, x(d.p) + 11, y(d.mg) - 8, D.calendarios[d.c].etiqueta, { fill: "#12303F", "font-weight": d.c === elegido ? 600 : 400 });
+      const c = el("circle", { cx: x(d.p), cy: y(d.mg), r: d.c === elegido ? 8 : 6, fill: color, stroke: "#1A3E4F", "stroke-width": 2 }, svg);
+      texto(svg, x(d.p) + 11, y(d.mg) - 8, D.calendarios[d.c].etiqueta, { style: `fill:${d.c === elegido ? "#F5F2EA" : "#C9D9DB"}`, "font-weight": d.c === elegido ? 600 : 400 });
       const hit = el("circle", { cx: x(d.p), cy: y(d.mg), r: 16, fill: "transparent" }, svg);
       hit.addEventListener("mousemove", (ev) => mostrarTooltip(ev, `<b>${D.calendarios[d.c].etiqueta}</b><br>` +
         `Riesgo ${pct(d.p)} (± ${fmt(196 * d.ee, 1)} pp)<br>Margen $ ${fmt(d.mg, 1)} mil M por año`));
@@ -251,6 +252,7 @@
     const ton = D.calendarios[s.cal].toneladas_mes_t[s.cupo];
     const max = Math.max(...Object.values(D.calendarios).flatMap((c) => c.toneladas_mes_t[s.cupo]));
     const mes = S.idx % 12;
+    $("calBarras").textContent = `· ${D.calendarios[s.cal].etiqueta}, cupo ${s.cupo}`;
     cont.innerHTML = ton.map((t, i) => `<div class="barra${i === mes ? " actual" : ""}" style="height:${(t / max) * 100}%"
       title="${MESES[i]}: ${fmt(t)} t del cupo"><span class="mes">${MESES[i]}</span></div>`).join("");
   }
@@ -269,8 +271,12 @@
     const tr = trayectoria();
     const i = Math.min(S.idx, tr.meses.length - 1);
     const esc = D.escenario_trayectorias;
-    $("leyendaMapa").textContent = `${fmt(tr.toneladas_arg_t[i])} t pescadas por la flota argentina · ` +
-      `${fmt(tr.BT_mes_t[i] / 1000)} mil t de biomasa total · trayectoria de ejemplo del caso base ` +
+    const M = window.MapaMerluza;
+    $("cifraPeces").textContent = fmt(Math.round(tr.BT_mes_t[i] / M.T_POR_PEZ));
+    $("rotuloPeces").textContent = `merluzas · ${fmt(tr.BT_mes_t[i] / 1000)} mil t de biomasa total`;
+    $("cifraBarcos").textContent = fmt(Math.min(M.MAX_BARCOS, Math.round(tr.toneladas_arg_t[i] / M.T_POR_BARCO)));
+    $("rotuloBarcos").textContent = `barcos · ${fmt(tr.toneladas_arg_t[i])} t pescadas en el mes`;
+    $("leyendaMapa").textContent = `Trayectoria de ejemplo del calendario ${D.calendarios[$("selCalendario").value].etiqueta} en el caso base ` +
       `(cupo ${esc.cupo}, otras remociones base, sin agrupamiento)` + (anio < D.meta.horizonte[0] ? " · 2024-2025: cupo real" : "");
   }
 
@@ -340,6 +346,31 @@
     actualizar();
   }
 
+  // ------------------------------------------------------------------ pastillas
+  /* Cada grupo .pastillas[data-select] muestra las opciones de su <select> oculto como botones. */
+  function armarPastillas() {
+    document.querySelectorAll(".pastillas").forEach((cont) => {
+      const select = $(cont.dataset.select);
+      cont.innerHTML = "";
+      for (const op of select.options) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pastilla"; b.textContent = op.textContent; b.dataset.valor = op.value;
+        b.addEventListener("click", () => { select.value = op.value; select.dispatchEvent(new Event("change")); });
+        cont.appendChild(b);
+      }
+    });
+    refrescarPastillas();
+  }
+  function refrescarPastillas() {
+    document.querySelectorAll(".pastillas").forEach((cont) => {
+      const v = $(cont.dataset.select).value;
+      cont.querySelectorAll(".pastilla").forEach((b) => {
+        b.classList.toggle("activa", b.dataset.valor === v);
+        b.setAttribute("aria-pressed", b.dataset.valor === v);
+      });
+    });
+  }
+
   // ------------------------------------------------------------------ armado
   function opciones(id, pares, valor) {
     $(id).innerHTML = pares.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
@@ -354,6 +385,7 @@
   function actualizar() {
     $("outPrecio").textContent = `${fmt(Number($("rngPrecio").value))} $/kg`;
     $("outCosto").textContent = `${$("rngCosto").value}% del ingreso del parejo`;
+    refrescarPastillas();
     dibujarTarjetas();
     dibujarAbanico();
     dibujarDispersion();
@@ -364,10 +396,10 @@
   async function iniciar() {
     try { D = await cargarDatos(); } catch (e) { $("estadoDatos").textContent = e.message; return; }
     opciones("selCalendario", calendarios().map((c) => [c, D.calendarios[c].etiqueta]), "historico");
-    opciones("selCupo", Object.entries(D.cupos_t).map(([k, v]) => [k, `${k === "base" ? "Base" : "+20%"} (${fmt(v / 1000)} mil t)`]), "base");
-    opciones("selOtras", Object.entries(D.otras_remociones_t).map(([k, v]) => [k, `${k[0].toUpperCase() + k.slice(1)} (${fmt(v / 1000)} mil t/año)`]), "base");
-    opciones("selMult", D.agrupamiento.multiplicadores.map((v) => [v, v === 1 ? "x1,0 (sin agrupamiento)" : `x${fmt(v, 1)}`]), "1");
-    opciones("selForma", [["todas", "todas las edades"], ["desovantes", "solo desovantes"]], "todas");
+    opciones("selCupo", Object.entries(D.cupos_t).map(([k, v]) => [k, `${fmt(v)} t`]), "base");
+    opciones("selOtras", Object.entries(D.otras_remociones_t).map(([k, v]) => [k, v ? `${k[0].toUpperCase() + k.slice(1)} · ${fmt(v / 1000)} mil t` : "Cero"]), "base");
+    opciones("selMult", D.agrupamiento.multiplicadores.map((v) => [v, v === 1 ? "Sin (x1,0)" : `x${fmt(v, 1)}`]), "1");
+    opciones("selForma", [["todas", "Todas las edades"], ["desovantes", "Solo desovantes"]], "todas");
     opciones("selTrayectoria", D.trayectorias.parejo.map((t, i) => [i, `${["baja", "media", "alta"][i] || i} (p${t.percentil_BR_2035_parejo} de BR 2035)`]), "1");
     $("listaSupuestos").innerHTML = D.meta.supuestos.map((s) => `<li>${s}</li>`).join("");
     $("fuentes").textContent = `Fuentes: ${D.meta.fuentes} Generado ${D.meta.generado.replace("T", " ")} con ` +
@@ -385,6 +417,7 @@
     const t = Number(new URLSearchParams(location.search).get("t"));
     if (t >= 0 && t < 144) S.idx = t;
     rellenarRecalculo();
+    armarPastillas();
     mapa = new window.MapaMerluza($("mapa"));
     actualizar();
     requestAnimationFrame(animar);
