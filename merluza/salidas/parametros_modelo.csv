@@ -1,0 +1,24 @@
+parametro,valor,fuente
+Mortalidad natural M,"0,3 por año (0,025 por mes), todas las edades","INIDEP ITO 047/25, Tabla 6"
+Peso medio en enero por edad 1..7+ (kg),"0,044 / 0,160 / 0,351 / 0,613 / 0,925 / 1,272 / 1,898","Renzi y Santos (2018), INIDEP II 012/18, promedio 1996-2011"
+Peso medio en julio por edad 1..7+ (kg),"0,103 / 0,264 / 0,495 / 0,790 / 1,124 / 1,483 / 2,113","Renzi y Santos (2018), INIDEP II 012/18, promedio 1996-2011"
+Proporción de maduros por edad 1..7+,"0,000 / 0,103 / 0,893 / 0,997 / 1,000 / 1,000 / 1,000","INIDEP ITO 047/25, Tabla 6 (cita a Suby y Santos 2024)"
+Umbral de biomasa reproductiva (1 de enero),600.000 t,ENCARGO (pregunta del trabajo); la fuente original del umbral no está citada en el repo
+Reclutamiento: media de R (edad 1),2.430 millones de peces,"INIDEP ITO 047/25, Tabla 11 (1986-2024)"
+Reclutamiento: desvío de ln R,"0,28","INIDEP ITO 047/25, Tabla 11"
+Reclutamiento: autocorrelación de ln R (rezago 1),"0,52","INIDEP ITO 047/25, Tabla 11"
+"Selectividad, mediana por edad 1..5","0,27 / 0,87 / 0,99 / 1,00 / 1,00",CÁLCULO PROPIO con Tablas 11 y 12 (2005-2023); no es un dato publicado
+"Selectividad logística ajustada (a50, delta)","1,344 años, 0,346","CÁLCULO PROPIO (mínimos cuadrados, motor.ajustar_logistica)"
+Selectividad usada por edad 1..7+,"0,270 / 0,870 / 0,992 / 1,000 / 1,000 / 1,000 / 1,000","CÁLCULO PROPIO; edades 6 y 7+ no estimables (SUPUESTO: 1,00)"
+Estructura inicial (enero 2024),números por edad de la Tabla 12,"INIDEP ITO 047/25, Tabla 12"
+Perfil mensual de desembarques zona S 41 (% ene..dic),"3,7 / 6,9 / 8,3 / 8,4 / 7,1 / 5,8 / 9,4 / 8,8 / 9,7 / 12,3 / 11,7 / 7,8",CÁLCULO PROPIO con desembarques MAGyP
+Cupo 2026 (CMP),370.000 t; +20 %: 444.000 t,Resolución CFP 16/2025; el +20 % es escenario del ENCARGO
+Cupos 2024 y 2025 y fracción desembarcada,"319.000 t (0,92) y 339.000 t (0,86)",ENCARGO; fracción: desembarques MAGyP zona S 41
+Otras remociones base,"225.884 t/año (escenarios x0 / x0,5 / x1 / x2)","CÁLCULO PROPIO, promedio 2022-2024 de captura_total_composicion.csv (ITO 047/25 Tablas 1, 4, 5, 9)"
+f máxima tras un colapso,"0,910 (1994)","INIDEP ITO 047/25, Tabla 12"
+Concentrado sep-nov,60 % del cupo en sep-nov,SUPUESTO de diseño (ENCARGO)
+Multiplicador de agrupamiento nov-abr,"1,0 / 1,5 / 2,0",SUPUESTO sin fuente
+Precio de muelle,700 / 900 / 1.100 $/kg,"Fuentes del sector, no oficial; 900 es punto intermedio (SUPUESTO)"
+Peso del costo de esfuerzo,40 / 50 / 60 % del ingreso del parejo,SUPUESTO sin fuente (ENCARGO)
+Precio de exportación 2025 por mes (USD/t),2.640 / s/d / s/d / s/d / s/d / 2.454 / 2.564 / 2.625 / 2.739 / 2.632 / 2.412 / 2.407,"MAGyP, Informes de Coyuntura (datos INDEC); enero de otra serie; solo sensibilidad"
+Monte Carlo,"1.000 repeticiones, semilla 20260101, horizonte 2026-2035",Decisión de método (ENCARGO); números aleatorios comunes entre calendarios
