@@ -311,7 +311,7 @@ def F_mensual_desde_f_anual(f_anual: float, reparto_mensual) -> np.ndarray:
 
 
 def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes=None,
-                     colapsado=None, F_tope_mensual=None):
+                     colapsado=None, F_tope_mensual=None, N_inicio_mes=None):
     """Un año para todas las repeticiones. captura_mensual_t: (12,) o (repeticiones, 12).
 
     Colapso: si en un mes no se puede sacar la captura pedida ni con F_mensual_max, la repetición
@@ -320,6 +320,7 @@ def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes
     menos, y si no, lo que da el tope. Sin F_tope_mensual se usa F_mensual_max (comportamiento viejo).
 
     colapsado: vector booleano (repeticiones,) con las que ya colapsaron antes de este año.
+    N_inicio_mes: si se pasa un arreglo (repeticiones, 12, 7), se llena con N al inicio de cada mes.
     Devuelve (N fin de año, F por mes (rep,12), captura por mes (rep,12),
               colapsado al fin del año (rep,), mes del primer colapso en este año (rep,), -1 si no)."""
     mult = multiplicadores_por_mes_y_edad(mult_captura_mes)
@@ -332,6 +333,8 @@ def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes
     mes_colapso = np.full(R, -1)
     F_m, C_m = np.zeros((R, 12)), np.zeros((R, 12))
     for mes in range(12):
+        if N_inicio_mes is not None:
+            N_inicio_mes[:, mes, :] = N
         F_pedida, no_alcanza = resolver_F_mes_vec(N, cap[:, mes], p, mes, mult[mes])
         nuevos = no_alcanza & ~colapsado
         mes_colapso = np.where(nuevos, mes, mes_colapso)

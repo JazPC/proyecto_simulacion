@@ -67,9 +67,13 @@ def tope_mensual_tras_colapso(f_anual, remocion_mensual_t):
     return m.F_mensual_desde_f_anual(f_anual, remocion_mensual_t)
 
 
-def correr(cfg, p, N0, R, anios, calendario, cupo_t, otras_t, f_tope, mult_mes=None):
+def correr(cfg, p, N0, R, anios, calendario, cupo_t, otras_t, f_tope, mult_mes=None, registro=None,
+           registrar_N=False):
     """Una combinación calendario x cupo x otras remociones, para todas las repeticiones.
     mult_mes: multiplicador de capturabilidad (12,) o (12, 7) (agrupamiento); None = sin agrupamiento.
+    registro: lista opcional; si se pasa, se le agrega un dict por año con la F de esfuerzo por mes
+    (rep, 12), la captura total por mes (rep, 12), la parte argentina de cada mes (12,) y, si
+    registrar_N, los números por edad al inicio de cada mes (rep, 12, 7).
     Devuelve BR y BT al 1 de enero (rep, años+1), año de colapso (rep,; -1 si no colapsa)
     y desembarque argentino por año (rep, años)."""
     mc = cfg["montecarlo"]
@@ -89,13 +93,17 @@ def correr(cfg, p, N0, R, anios, calendario, cupo_t, otras_t, f_tope, mult_mes=N
         cal_anio = calendario if anio >= mc["horizonte"][0] else previo
         arg, otras = rem.remocion_mensual(cfg, anio, cal_anio, cupo_t, otras_anio)
         total = arg + otras
-        N, _, C, colapsado, mes_col = m.simular_anio_vec(
+        N_mes = np.zeros((n_rep, 12, m.N_EDADES)) if registrar_N else None
+        N, F_esf, C, colapsado, mes_col = m.simular_anio_vec(
             N, p, total, mult_captura_mes=mult_mes, colapsado=colapsado,
-            F_tope_mensual=tope_mensual_tras_colapso(f_tope, total))
+            F_tope_mensual=tope_mensual_tras_colapso(f_tope, total), N_inicio_mes=N_mes)
         anio_colapso = np.where((anio_colapso < 0) & (mes_col >= 0), anio, anio_colapso)
         # desembarque argentino: su parte de lo pescado en cada mes
         parte_arg = np.divide(arg, total, out=np.zeros(12), where=total > 0)
         desemb[:, j] = (C * parte_arg[None, :]).sum(axis=1)
+        if registro is not None:
+            registro.append({"anio": anio, "F_esfuerzo": F_esf, "captura_t": C, "parte_arg": parte_arg,
+                             "N_mes": N_mes})
         N = m.envejecer_vec(N, R[:, j])
     BR[:, -1], BT[:, -1] = m.biomasa_reproductiva_vec(N, p), m.biomasa_total_vec(N, p)
     return BR, BT, anio_colapso, desemb

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merluza: calendarios de pesca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div>
+      <p class="sobretitulo">Simulación · merluza común, stock sur de 41° S</p>
+      <h1>¿En qué meses conviene pescar el cupo?</h1>
+    </div>
+    <p class="estado-datos" id="estadoDatos">Cargando datos…</p>
+  </header>
+
+  <section class="controles" aria-label="Escenario">
+    <label>Calendario
+      <select id="selCalendario"></select></label>
+    <label>Cupo
+      <select id="selCupo"></select></label>
+    <label>Otras remociones
+      <select id="selOtras"></select></label>
+    <label>Agrupamiento nov-abr <span class="supuesto">supuesto</span>
+      <select id="selMult"></select></label>
+    <label>Se agrupan
+      <select id="selForma"></select></label>
+    <label class="deslizador">Precio de muelle <span class="supuesto">supuesto</span>
+      <input type="range" id="rngPrecio" min="700" max="1100" step="10" value="900">
+      <output id="outPrecio"></output></label>
+    <label class="deslizador">Peso del costo <span class="supuesto">supuesto</span>
+      <input type="range" id="rngCosto" min="40" max="60" step="1" value="50">
+      <output id="outCosto"></output></label>
+    <label class="casilla"><input type="checkbox" id="chkEstacional"> Precio estacional (sensibilidad)</label>
+  </section>
+
+  <section class="recalcular" aria-label="Recalcular">
+    <div class="recalcular-campos">
+      <label>Cupo (miles de t) <input type="number" id="numCupo" min="1" max="1000" step="1"></label>
+      <label>Otras remociones (miles de t) <input type="number" id="numOtras" min="0" max="1000" step="1"></label>
+      <label>Multiplicador <input type="number" id="numMult" min="1" max="5" step="0.1"></label>
+    </div>
+    <button id="btnRecalcular" disabled>Recalcular con estos valores</button>
+    <button id="btnVolver" class="secundario" hidden>Volver a los precalculados</button>
+    <p id="avisoApi" class="aviso">Buscando la API…</p>
+  </section>
+
+  <main class="tablero">
+    <section class="panel panel-mapa">
+      <div class="panel-titulo">
+        <h2>El mar mes a mes</h2>
+        <p id="leyendaMapa" class="nota"></p>
+      </div>
+      <canvas id="mapa" aria-label="Mapa ilustrativo del Mar Argentino con peces y barcos"></canvas>
+      <div class="reloj">
+        <button id="btnPlay" aria-label="Reproducir">▶</button>
+        <input type="range" id="rngTiempo" min="0" max="143" value="0" aria-label="Mes">
+        <span id="fecha" class="fecha"></span>
+      </div>
+      <div class="reloj-extra">
+        <label>Trayectoria de ejemplo <select id="selTrayectoria"></select></label>
+        <label>Velocidad <select id="selVelocidad">
+          <option value="600">lenta</option><option value="250" selected>normal</option><option value="80">rápida</option>
+        </select></label>
+      </div>
+      <div id="barrasMes" class="barras-mes"></div>
+      <p class="pie">Costa, plataforma continental y posiciones de peces y barcos son ilustrativas. Del modelo salen
+        la cantidad de peces (1 cada 40.000 t de biomasa total del mes) y la cantidad y el tamaño de los barcos
+        (1 cada 4.000 t pescadas por la flota argentina en el mes).</p>
+    </section>
+
+    <section class="columna">
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <h3>Riesgo 2026-2035</h3>
+          <p class="cifra" id="cifraRiesgo">–</p>
+          <p class="nota" id="notaRiesgo"></p>
+        </article>
+        <article class="tarjeta">
+          <h3>Margen anual esperado</h3>
+          <p class="cifra" id="cifraMargen">–</p>
+          <p class="nota" id="notaMargen"></p>
+        </article>
+        <article class="tarjeta">
+          <h3>Colapsos</h3>
+          <p class="cifra" id="cifraColapsos">–</p>
+          <p class="nota" id="notaColapsos"></p>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="panel-titulo">
+          <h2>Biomasa reproductiva al 1 de enero</h2>
+          <p class="nota">Bandas 10-90 y 25-75 y mediana de las repeticiones, trayectoria de ejemplo y umbral de 600.000 t. El reloj las va dibujando.</p>
+        </div>
+        <svg id="abanico" class="grafico" role="img" aria-label="Abanico de biomasa reproductiva"></svg>
+      </article>
+      <article class="panel">
+        <div class="panel-titulo">
+          <h2>Margen contra riesgo</h2>
+          <p class="nota">Un punto por calendario, en el escenario elegido</p>
+        </div>
+        <svg id="dispersion" class="grafico" role="img" aria-label="Margen contra riesgo por calendario"></svg>
+      </article>
+    </section>
+  </main>
+
+  <footer class="supuestos">
+    <h2>Supuestos y fuentes</h2>
+    <ul id="listaSupuestos"></ul>
+    <p class="nota" id="fuentes"></p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <!-- datos_web.js define window.DATOS_MERLUZA (respaldo para abrir con doble clic) -->
+  <script src="datos_web.js"></script>
+  <script src="mapa.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

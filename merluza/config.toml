@@ -114,3 +114,27 @@ meses = [11, 12, 1, 2, 3, 4]          # desove: noviembre a abril (ENCARGO)
 #   "desovantes": solo la fracción madura de cada edad: 1 + (mult - 1) x proporción de maduros
 formas = ["todas", "desovantes"]
 otras_factores = [0.5, 1.0]           # otras remociones mitad y base
+
+[margen]
+# Ingreso = toneladas argentinas desembarcadas x precio de muelle.
+# SUPUESTO de fuentes del sector, no oficial (ENCARGO): 700 $/kg (ene 2024 a mar 2025) a 1.100 $/kg
+# más IVA (abril 2026). El valor medio de 900 $/kg lo fijó la autora como punto intermedio (SUPUESTO).
+precios_kg = [700, 900, 1100]
+# SUPUESTO de modelo (ENCARGO): el costo del esfuerzo pesa 40%, 50% o 60% del ingreso del calendario
+# parejo, en cada escenario. El costo de los otros calendarios sale de su esfuerzo relativo al parejo.
+pesos_costo = [0.40, 0.50, 0.60]
+# Esfuerzo del mes = F de esfuerzo del mes x parte argentina de la remoción del mes. Es la F que resuelve
+# Baranov dividida por el multiplicador de capturabilidad: equivale a toneladas / (capturabilidad x
+# biomasa explotable), la fórmula del ENCARGO, sin necesitar días de barco en unidades reales.
+# Estacionalidad del precio, SOLO SENSIBILIDAD (ENCARGO): precio promedio de exportación de merluza 2025,
+# USD/t (MAGyP, Informes de Coyuntura con datos del INDEC). Enero es de otra serie (merluza hubbsi).
+# Febrero a mayo no tienen dato (null): la página usa el promedio anual para esos meses y lo avisa.
+precio_exportacion_2025_usd_t = [2640, "", "", "", "", 2454, 2564, 2625, 2739, 2632, 2412, 2407]
+precio_exportacion_2025_promedio = 2537
+
+[web]
+repeticiones = 1000
+repeticiones_api = 200
+escenario_trayectorias = { cupo = "base", otras = 1.0, multiplicador = 1.0 }
+# Trayectorias de ejemplo: las repeticiones cuya BR 2035 (calendario parejo) cae en estos percentiles.
+percentiles_trayectorias = [10, 50, 90]
