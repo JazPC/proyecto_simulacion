@@ -103,3 +103,14 @@ otras_factores = [0.0, 0.5, 1.0, 2.0]
 # Error estándar binomial: intervalo = p +- z x EE
 z_intervalo = 1.96
 percentiles = [10, 25, 50, 75, 90]
+
+[agrupamiento]
+# SUPUESTO SIN FUENTE (ENCARGO): no hay ningún dato de cuánto aumenta la captura por unidad de
+# esfuerzo durante el desove. Se prueban escenarios.
+multiplicadores = [1.0, 1.5, 2.0]
+meses = [11, 12, 1, 2, 3, 4]          # desove: noviembre a abril (ENCARGO)
+# Cómo se aplica (SUPUESTO de modelo):
+#   "todas":      todas las edades (lectura literal del ENCARGO)
+#   "desovantes": solo la fracción madura de cada edad: 1 + (mult - 1) x proporción de maduros
+formas = ["todas", "desovantes"]
+otras_factores = [0.5, 1.0]           # otras remociones mitad y base

@@ -67,8 +67,9 @@ def tope_mensual_tras_colapso(f_anual, remocion_mensual_t):
     return m.F_mensual_desde_f_anual(f_anual, remocion_mensual_t)
 
 
-def correr(cfg, p, N0, R, anios, calendario, cupo_t, otras_t, f_tope):
+def correr(cfg, p, N0, R, anios, calendario, cupo_t, otras_t, f_tope, mult_mes=None):
     """Una combinación calendario x cupo x otras remociones, para todas las repeticiones.
+    mult_mes: multiplicador de capturabilidad (12,) o (12, 7) (agrupamiento); None = sin agrupamiento.
     Devuelve BR y BT al 1 de enero (rep, años+1), año de colapso (rep,; -1 si no colapsa)
     y desembarque argentino por año (rep, años)."""
     mc = cfg["montecarlo"]
@@ -89,7 +90,8 @@ def correr(cfg, p, N0, R, anios, calendario, cupo_t, otras_t, f_tope):
         arg, otras = rem.remocion_mensual(cfg, anio, cal_anio, cupo_t, otras_anio)
         total = arg + otras
         N, _, C, colapsado, mes_col = m.simular_anio_vec(
-            N, p, total, colapsado=colapsado, F_tope_mensual=tope_mensual_tras_colapso(f_tope, total))
+            N, p, total, mult_captura_mes=mult_mes, colapsado=colapsado,
+            F_tope_mensual=tope_mensual_tras_colapso(f_tope, total))
         anio_colapso = np.where((anio_colapso < 0) & (mes_col >= 0), anio, anio_colapso)
         # desembarque argentino: su parte de lo pescado en cada mes
         parte_arg = np.divide(arg, total, out=np.zeros(12), where=total > 0)

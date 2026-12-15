@@ -246,8 +246,10 @@ def proyectar(N_enero_inicial, p: Parametros, anios: list[int], reclutas: dict |
 # --------------------------------------------------------------------------- versión vectorizada
 # Las mismas ecuaciones, aplicadas a muchas repeticiones a la vez (N con forma (repeticiones, 7)).
 def paso_mes_vec(N, F_mes, p: Parametros, mes: int, mult_captura=1.0):
-    """F_mes: vector (repeticiones,). Devuelve (N fin de mes, captura en toneladas por repetición)."""
-    F = (np.asarray(F_mes, float) * mult_captura)[:, None] * p.selectividad[None, :]
+    """F_mes: vector (repeticiones,). mult_captura: escalar o vector por edad (7,), multiplica la
+    capturabilidad (hipótesis de agrupamiento). Devuelve (N fin de mes, captura en t por repetición)."""
+    mult = np.broadcast_to(np.asarray(mult_captura, float), (N_EDADES,))
+    F = np.asarray(F_mes, float)[:, None] * (mult * p.selectividad)[None, :]
     Z = p.M_mes + F
     sobrev = np.exp(-Z)
     C_t = np.sum(N * F / Z * (1.0 - sobrev) * p.peso_captura_mes[mes], axis=1)
@@ -271,6 +273,34 @@ def resolver_F_mes_vec(N, captura_t, p: Parametros, mes: int, mult_captura=1.0, 
     return np.where(captura_t > 0, F, 0.0), no_alcanza & (captura_t > 0)
 
 
+def multiplicadores_por_mes_y_edad(mult_captura_mes) -> np.ndarray:
+    """Normaliza el multiplicador de capturabilidad a una matriz (12 meses, 7 edades).
+    Acepta None (todo 1), (12,) (igual para todas las edades) o (12, 7)."""
+    if mult_captura_mes is None:
+        return np.ones((12, N_EDADES))
+    mult = np.asarray(mult_captura_mes, float)
+    if mult.ndim == 1:
+        mult = mult[:, None]
+    return np.broadcast_to(mult, (12, N_EDADES))
+
+
+def multiplicador_agrupamiento(mult: float, meses_1a12, afecta: str, maduros) -> np.ndarray:
+    """Matriz (12, 7) de la hipótesis de agrupamiento (SUPUESTO):
+      afecta = "todas":      capturabilidad x mult en los meses de desove, para todas las edades
+                             (lectura literal del ENCARGO: más captura por unidad de esfuerzo).
+      afecta = "desovantes": solo la fracción madura de cada edad se agrupa:
+                             multiplicador = 1 + (mult - 1) x proporción de maduros."""
+    out = np.ones((12, N_EDADES))
+    meses = np.asarray(meses_1a12) - 1
+    if afecta == "todas":
+        out[meses, :] = mult
+    elif afecta == "desovantes":
+        out[meses, :] = 1.0 + (mult - 1.0) * np.asarray(maduros, float)[None, :]
+    else:
+        raise ValueError(f"agrupamiento desconocido: {afecta}")
+    return out
+
+
 def F_mensual_desde_f_anual(f_anual: float, reparto_mensual) -> np.ndarray:
     """Pasa de f anual a F mensual: F_mes = f_anual x w_mes, con w_mes >= 0 y suma de w = 1.
     Como la supervivencia de un año es exp(-sum_mes (M/12 + F_mes x S)) = exp(-(M + f_anual x S)),
@@ -292,7 +322,7 @@ def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes
     colapsado: vector booleano (repeticiones,) con las que ya colapsaron antes de este año.
     Devuelve (N fin de año, F por mes (rep,12), captura por mes (rep,12),
               colapsado al fin del año (rep,), mes del primer colapso en este año (rep,), -1 si no)."""
-    mult = np.ones(12) if mult_captura_mes is None else np.asarray(mult_captura_mes, float)
+    mult = multiplicadores_por_mes_y_edad(mult_captura_mes)
     N = np.array(N_enero, float)
     R = N.shape[0]
     cap = np.broadcast_to(np.asarray(captura_mensual_t, float), (R, 12))
