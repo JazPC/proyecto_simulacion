@@ -8,6 +8,8 @@
 tabla11 = "datos/tabla11_efectivo_sur.csv"            # INIDEP ITO 047/25, Tabla 11: BT, BR, R (1986-2024)
 tabla12 = "datos/tabla12_numeros_edad_y_F.csv"        # INIDEP ITO 047/25, Tabla 12: N por edad (1986-2024) y f de Tabla 11
 desembarques = "datos/desembarques_mensuales_merluza.csv"  # MAGyP, desembarques mensuales por zona
+tabla9 = "datos/tabla9_captura_por_edad.csv"          # INIDEP ITO 047/25, Tabla 9: captura total por edad (2005-2024)
+composicion = "datos/captura_total_composicion.csv"   # ITO 047/25, Tablas 1, 4, 5 y 9: composición de la captura total
 salidas = "salidas"
 
 [biologia]
