@@ -47,7 +47,7 @@ SUPUESTOS = [
     "Tripulación NO incluida en el costo: no hay datos firmes (el sector cita cerca de 60% de la facturación "
     "frente a 35% de referencia). Como sería un porcentaje del ingreso, en el caso base (cupo base, otras remociones "
     "base, sin agrupamiento) no cambia el orden de los calendarios con 35% ni con 60%; con otras remociones dobles, "
-    "agrupamiento o cupo +20% puede invertir calendarios de margen parecido (ver test_exportar.py).",
+    "agrupamiento o cupo +20% puede invertir calendarios de margen parecido (comprobado con los tests de la página).",
     "Estacionalidad del precio: un solo año de exportación (2025), sin datos de feb-may; solo sensibilidad.",
     "Umbral de 600.000 t de biomasa reproductiva al 1 de enero: PBRO del INIDEP para el efectivo sur, informe "
     "técnico de la CBA 2025 (ITO 32/2024); sin la condición sobre grandes reproductores (a verificar contra el PDF).",

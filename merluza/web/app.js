@@ -14,6 +14,11 @@
   const MESES_LARGO = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
                        "Septiembre", "Octubre", "Noviembre", "Diciembre"];
   const $ = (id) => document.getElementById(id);
+  // rótulos legibles de las claves internas del JSON (nunca se muestran las claves)
+  const ROT_CUPO = { base: "cupo base", mas20: "cupo +20 %" };
+  const ROT_FORMA = { todas: "todas las edades", desovantes: "solo desovantes" };
+  const ROT_OTRAS = { 0: "otras remociones en cero", 0.5: "otras remociones a la mitad", 1: "otras remociones base", 2: "otras remociones al doble" };
+  const rotCupo = (k) => ROT_CUPO[k] || "cupo " + k;
   const fmt = (x, d = 0) => x.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
   const pct = (x, d = 1) => fmt(100 * x, d) + "%";
 
@@ -154,7 +159,8 @@
       texto(svg, m.l - 6, y(v) + 4, fmt(v / 1000), { "text-anchor": "end" });
     }
     texto(svg, 12, m.t + (H - m.t - m.b) / 2, "miles de t", { class: "titulo-eje", transform: `rotate(-90 12 ${m.t + (H - m.t - m.b) / 2})`, "text-anchor": "middle" });
-    for (const a of anios.filter((a) => a % 2 === 0)) texto(svg, x(a), H - m.b + 16, a, { "text-anchor": "middle" });
+    const pasoAnios = [2, 4, 6].find((k) => Math.ceil(anios.length / k) * 44 <= W - m.l - m.r) || 6;
+    for (const a of anios.filter((a) => (a - anios[0]) % pasoAnios === 0)) texto(svg, x(a), H - m.b + 16, a, { "text-anchor": "middle" });
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "eje" }, svg);
     // hasta dónde llegó el reloj: año fraccionario (las bandas son al 1 de enero)
     const tAhora = anios[0] + S.idx / 12;
@@ -270,7 +276,7 @@
     const ton = D.calendarios[s.cal].toneladas_mes_t[s.cupo];
     const max = Math.max(...Object.values(D.calendarios).flatMap((c) => c.toneladas_mes_t[s.cupo]));
     const mes = S.idx % 12;
-    $("calBarras").textContent = `· ${D.calendarios[s.cal].etiqueta}, cupo ${s.cupo}`;
+    $("calBarras").textContent = `· ${D.calendarios[s.cal].etiqueta}, ${rotCupo(s.cupo)}`;
     cont.innerHTML = ton.map((t, i) => `<div class="barra${i === mes ? " actual" : ""}" style="height:${(t / max) * 100}%"
       title="${MESES[i]}: ${fmt(t)} t del cupo"><span class="mes">${MESES[i]}</span></div>`).join("");
   }
@@ -294,8 +300,11 @@
     $("rotuloPeces").textContent = `merluzas · ${fmt(tr.BT_mes_t[i] / 1000)} mil t de biomasa total`;
     $("cifraBarcos").textContent = fmt(Math.min(M.MAX_BARCOS, Math.round(tr.toneladas_arg_t[i] / M.T_POR_BARCO)));
     $("rotuloBarcos").textContent = `barcos · ${fmt(tr.toneladas_arg_t[i])} t pescadas en el mes`;
-    $("leyendaMapa").textContent = `Trayectoria de ejemplo del calendario ${D.calendarios[$("selCalendario").value].etiqueta} en el caso base ` +
-      `(cupo ${esc.cupo}, otras remociones base, sin agrupamiento)` + (anio < D.meta.horizonte[0] ? " · 2024-2025: cupo real" : "");
+    const agr = esc.multiplicador === 1 ? "sin agrupamiento" : `agrupamiento x${fmt(esc.multiplicador, 1)}, todas las edades`;
+    $("leyendaMapa").textContent = `Mapa y trayectoria de ejemplo: siempre del caso base ` +
+      `(${D.calendarios[$("selCalendario").value].etiqueta}, ${rotCupo(esc.cupo)}, ` +
+      `${ROT_OTRAS[esc.otras] || "otras remociones x" + fmt(esc.otras, 1)}, ${agr})` +
+      (anio < D.meta.horizonte[0] ? "; 2024-2025 con cupo real." : ".");
   }
 
   function pasoReloj() {
@@ -354,7 +363,7 @@
       override = { resultados: j.resultados, repeticiones: j.repeticiones, anios_enero: j.anios_enero };
       $("btnVolver").hidden = false;
       $("avisoApi").textContent = `Recalculado en ${fmt(j.segundos, 1)} s: cupo ${fmt(cuerpo.cupo_miles_t)} mil t, ` +
-        `otras remociones ${fmt(cuerpo.otras_t / 1000)} mil t, agrupamiento x${fmt(cuerpo.multiplicador, 1)} (${cuerpo.forma}), ` +
+        `otras remociones ${fmt(cuerpo.otras_t / 1000)} mil t, agrupamiento x${fmt(cuerpo.multiplicador, 1)} (${ROT_FORMA[cuerpo.forma] || cuerpo.forma}), ` +
         `${j.repeticiones} repeticiones. El mapa sigue mostrando el caso base.`;
     } catch (e) {
       $("avisoApi").textContent = `No se pudo recalcular (${e.message}). La página sigue con los precalculados.`;
