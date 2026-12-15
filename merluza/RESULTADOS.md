@@ -86,7 +86,7 @@ Lectura: el riesgo lo decide sobre todo el nivel de otras remociones; entre cale
 | 15 | Costo de esfuerzo = 40 / 50 / 60 % del ingreso del parejo; esfuerzo ∝ t / (capturabilidad × biomasa) | SUPUESTO sin fuente (ENCARGO) |
 | 16 | Tripulación NO incluida en el costo | No hay datos firmes (el sector cita ~60 % de la facturación contra 35 % de referencia). En el caso base no cambia el orden de los calendarios; fuera de él puede cambiarlo (web/test_exportar.py) |
 | 17 | Precio estacional solo como sensibilidad | MAGyP/INDEC, un solo año (2025), sin feb-may; es precio de exportación, no de muelle |
-| 18 | Umbral de 600.000 t de biomasa reproductiva al 1 de enero | ENCARGO; la fuente original del umbral no está citada en el repo |
+| 18 | Umbral de 600.000 t de biomasa reproductiva, medido al 1 de enero | Umbral de 600.000 t: punto biológico de referencia objetivo (PBRO) del INIDEP para el efectivo sur de merluza (biomasa reproductiva mayor o igual a 600.000 t, en el informe técnico de la CBA 2025, ITO 32/2024). El INIDEP lo plantea con una condición adicional sobre la proporción de grandes reproductores, que este modelo no representa. (Texto a verificar contra el PDF original.) |
 | 19 | Mapa de la página: posiciones de peces y barcos | Ilustrativo; costa y profundidad: Natural Earth |
 
 ## Parámetros del modelo
@@ -99,7 +99,7 @@ Valores de `config.toml`; la selectividad ajustada se calcula con `motor.py`. Co
 | Peso medio en enero por edad 1..7+ (kg) | 0,044 / 0,160 / 0,351 / 0,613 / 0,925 / 1,272 / 1,898 | Renzi y Santos (2018), INIDEP II 012/18, promedio 1996-2011 |
 | Peso medio en julio por edad 1..7+ (kg) | 0,103 / 0,264 / 0,495 / 0,790 / 1,124 / 1,483 / 2,113 | Renzi y Santos (2018), INIDEP II 012/18, promedio 1996-2011 |
 | Proporción de maduros por edad 1..7+ | 0,000 / 0,103 / 0,893 / 0,997 / 1,000 / 1,000 / 1,000 | INIDEP ITO 047/25, Tabla 6 (cita a Suby y Santos 2024) |
-| Umbral de biomasa reproductiva (1 de enero) | 600.000 t | ENCARGO (pregunta del trabajo); la fuente original del umbral no está citada en el repo |
+| Umbral de biomasa reproductiva (1 de enero) | 600.000 t | PBRO del INIDEP para el efectivo sur, informe técnico de la CBA 2025 (ITO 32/2024); sin la condición sobre grandes reproductores (a verificar contra el PDF) |
 | Reclutamiento: media de R (edad 1) | 2.430 millones de peces | INIDEP ITO 047/25, Tabla 11 (1986-2024) |
 | Reclutamiento: desvío de ln R | 0,28 | INIDEP ITO 047/25, Tabla 11 |
 | Reclutamiento: autocorrelación de ln R (rezago 1) | 0,52 | INIDEP ITO 047/25, Tabla 11 |

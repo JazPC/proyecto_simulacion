@@ -1,6 +1,10 @@
-fastapi
-uvicorn
-numpy
-pydantic
-pytest
-httpx
+# Proyecto de merluza (merluza/). Requiere Python 3.11 o superior (usa tomllib).
+numpy        # motor, Monte Carlo
+scipy        # ajuste de la selectividad logística (motor.py)
+matplotlib   # figuras de salidas/ y figuras_informe/
+fastapi      # API opcional de "Recalcular" (merluza/web/api.py)
+uvicorn      # servidor de esa API (iniciar_api_merluza.bat)
+pydantic     # validación de pedidos de la API
+httpx        # lo necesita el TestClient de fastapi en web/test_api.py
+pytest       # tests
+# Opcional, solo para web/capturas_pagina.py (no se instala por defecto): playwright

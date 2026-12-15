@@ -167,7 +167,8 @@ def parametros(cfg: dict) -> list[dict]:
         {"parametro": "Proporción de maduros por edad 1..7+", "valor": lista(b["maduros"]),
          "fuente": "INIDEP ITO 047/25, Tabla 6 (cita a Suby y Santos 2024)"},
         {"parametro": "Umbral de biomasa reproductiva (1 de enero)", "valor": "600.000 t",
-         "fuente": "ENCARGO (pregunta del trabajo); la fuente original del umbral no está citada en el repo"},
+         "fuente": "PBRO del INIDEP para el efectivo sur, informe técnico de la CBA 2025 (ITO 32/2024); "
+                   "sin la condición sobre grandes reproductores (a verificar contra el PDF)"},
         {"parametro": "Reclutamiento: media de R (edad 1)", "valor": "2.430 millones de peces",
          "fuente": "INIDEP ITO 047/25, Tabla 11 (1986-2024)"},
         {"parametro": "Reclutamiento: desvío de ln R", "valor": coma(rc["sigma"], 2), "fuente": "INIDEP ITO 047/25, Tabla 11"},
@@ -445,7 +446,8 @@ SUPUESTOS_MD = [
     ("Costo de esfuerzo = 40 / 50 / 60 % del ingreso del parejo; esfuerzo ∝ t / (capturabilidad × biomasa)", "SUPUESTO sin fuente (ENCARGO)"),
     ("Tripulación NO incluida en el costo", "No hay datos firmes (el sector cita ~60 % de la facturación contra 35 % de referencia). En el caso base no cambia el orden de los calendarios; fuera de él puede cambiarlo (web/test_exportar.py)"),
     ("Precio estacional solo como sensibilidad", "MAGyP/INDEC, un solo año (2025), sin feb-may; es precio de exportación, no de muelle"),
-    ("Umbral de 600.000 t de biomasa reproductiva al 1 de enero", "ENCARGO; la fuente original del umbral no está citada en el repo"),
+    ("Umbral de 600.000 t de biomasa reproductiva, medido al 1 de enero",
+     "Umbral de 600.000 t: punto biológico de referencia objetivo (PBRO) del INIDEP para el efectivo sur de merluza (biomasa reproductiva mayor o igual a 600.000 t, en el informe técnico de la CBA 2025, ITO 32/2024). El INIDEP lo plantea con una condición adicional sobre la proporción de grandes reproductores, que este modelo no representa. (Texto a verificar contra el PDF original.)"),
     ("Mapa de la página: posiciones de peces y barcos", "Ilustrativo; costa y profundidad: Natural Earth"),
 ]
 
