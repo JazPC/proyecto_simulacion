@@ -151,7 +151,8 @@ def informe(datos, ee_ap, cfg) -> str:
         "# Agrupamiento al desovar: riesgo y margen por calendario",
         "",
         f"Resultados ya calculados con {coma(n, 0)} repeticiones, semilla {datos['meta']['semilla']} "
-        "(los de la página web y del paso 6; este informe no simula nada).",
+        "(los de la página web y del paso 6). Probabilidades y márgenes no se vuelven a simular; solo se "
+        "recalcula el error apareado de la diferencia peor − mejor (ver Fuentes al final).",
         "",
         "**SUPUESTO SIN FUENTE: el multiplicador de agrupamiento.** El ENCARGO no da ningún valor; "
         "1,0, 1,5 y 2,0 son escenarios para ver la sensibilidad. Multiplica la capturabilidad en "

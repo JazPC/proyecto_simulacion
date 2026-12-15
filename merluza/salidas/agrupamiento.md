@@ -1,6 +1,6 @@
 # Agrupamiento al desovar: riesgo y margen por calendario
 
-Resultados ya calculados con 1.000 repeticiones, semilla 20260101 (los de la página web y del paso 6; este informe no simula nada).
+Resultados ya calculados con 1.000 repeticiones, semilla 20260101 (los de la página web y del paso 6). Probabilidades y márgenes no se vuelven a simular; solo se recalcula el error apareado de la diferencia peor − mejor (ver Fuentes al final).
 
 **SUPUESTO SIN FUENTE: el multiplicador de agrupamiento.** El ENCARGO no da ningún valor; 1,0, 1,5 y 2,0 son escenarios para ver la sensibilidad. Multiplica la capturabilidad en noviembre-abril de dos formas: *todas las edades* (igual para todas) o *solo desovantes* (1 + (multiplicador − 1) × proporción de maduros de cada edad). Con x1,0 las dos formas son el mismo cálculo, por eso hay una sola columna.
 
