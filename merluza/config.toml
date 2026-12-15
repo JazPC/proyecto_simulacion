@@ -83,3 +83,17 @@ fuera_muestra_inicio = 2020
 
 [simulacion]
 semilla = 20260101   # semilla fija para el paso 1 de demostración
+
+[montecarlo]
+repeticiones = 1000
+semilla = 20260101
+anio_inicio = 2024        # arranca del vector de enero 2024 (Tabla 12), con el R 2024 real incluido
+horizonte = [2026, 2035]  # años del horizonte; antes: 2024 y 2025 con cupo real y fracción histórica
+# Calendario de 2024 y 2025 (antes del horizonte): el histórico, para todos los calendarios.
+calendario_previo = "historico"
+# Otras remociones de 2024: el valor real de captura_total_composicion.csv; de 2025 en adelante, el escenario.
+otras_2024_reales = true
+# Colapso: si en un mes no se puede pescar el total (cupo + otras remociones) ni con F_mensual_max,
+# se pesca lo que da F_mensual_max, la repetición cuenta bajo el umbral ese año y los siguientes,
+# y la simulación sigue.
+percentiles = [10, 25, 50, 75, 90]

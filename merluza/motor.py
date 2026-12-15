@@ -241,3 +241,77 @@ def proyectar(N_enero_inicial, p: Parametros, anios: list[int], reclutas: dict |
         fila.update(F_meses=F_m, captura_meses_t=C_m, captura_t=float(C_m.sum()))
         salida.append(fila)
     return salida
+
+
+# --------------------------------------------------------------------------- versión vectorizada
+# Las mismas ecuaciones, aplicadas a muchas repeticiones a la vez (N con forma (repeticiones, 7)).
+def paso_mes_vec(N, F_mes, p: Parametros, mes: int, mult_captura=1.0):
+    """F_mes: vector (repeticiones,). Devuelve (N fin de mes, captura en toneladas por repetición)."""
+    F = (np.asarray(F_mes, float) * mult_captura)[:, None] * p.selectividad[None, :]
+    Z = p.M_mes + F
+    sobrev = np.exp(-Z)
+    C_t = np.sum(N * F / Z * (1.0 - sobrev) * p.peso_captura_mes[mes], axis=1)
+    return N * sobrev, C_t
+
+
+def resolver_F_mes_vec(N, captura_t, p: Parametros, mes: int, mult_captura=1.0, iteraciones=60):
+    """F mensual por repetición que da captura_t (Baranov), por bisección en [0, F_mensual_max].
+    Devuelve (F, no_alcanza): donde la captura no se puede sacar ni con F_mensual_max,
+    F = F_mensual_max y no_alcanza = True."""
+    captura_t = np.broadcast_to(np.asarray(captura_t, float), (N.shape[0],))
+    lo = np.zeros(N.shape[0])
+    hi = np.full(N.shape[0], p.F_mensual_max)
+    no_alcanza = paso_mes_vec(N, hi, p, mes, mult_captura)[1] < captura_t
+    for _ in range(iteraciones):
+        mid = 0.5 * (lo + hi)
+        mucho = paso_mes_vec(N, mid, p, mes, mult_captura)[1] > captura_t
+        hi = np.where(mucho, mid, hi)
+        lo = np.where(mucho, lo, mid)
+    F = np.where(no_alcanza, p.F_mensual_max, 0.5 * (lo + hi))
+    return np.where(captura_t > 0, F, 0.0), no_alcanza & (captura_t > 0)
+
+
+def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes=None):
+    """Un año para todas las repeticiones. captura_mensual_t: (12,) o (repeticiones, 12).
+    Devuelve (N fin de año, F por mes (rep,12), captura por mes (rep,12), no_alcanza (rep,))."""
+    mult = np.ones(12) if mult_captura_mes is None else np.asarray(mult_captura_mes, float)
+    N = np.array(N_enero, float)
+    R = N.shape[0]
+    cap = np.broadcast_to(np.asarray(captura_mensual_t, float), (R, 12))
+    F_m, C_m = np.zeros((R, 12)), np.zeros((R, 12))
+    no_alcanza = np.zeros(R, bool)
+    for mes in range(12):
+        F_m[:, mes], na = resolver_F_mes_vec(N, cap[:, mes], p, mes, mult[mes])
+        no_alcanza |= na
+        N, C_m[:, mes] = paso_mes_vec(N, F_m[:, mes], p, mes, mult[mes])
+    return N, F_m, C_m, no_alcanza
+
+
+def envejecer_vec(N_fin, reclutas):
+    N = np.empty_like(N_fin)
+    N[:, 0] = reclutas
+    N[:, 1:6] = N_fin[:, 0:5]
+    N[:, 6] = N_fin[:, 5] + N_fin[:, 6]
+    return N
+
+
+def biomasa_total_vec(N, p: Parametros):
+    return N @ p.peso_enero
+
+
+def biomasa_reproductiva_vec(N, p: Parametros):
+    return N @ (p.peso_enero * p.maduros)
+
+
+def series_reclutamiento(media, sigma, rho, rng: np.random.Generator, n_rep: int, n_anios: int,
+                         ln_R_previo: float) -> np.ndarray:
+    """Matriz (n_rep, n_anios) de reclutas con el mismo AR(1) que ReclutamientoAR1,
+    arrancando de ln_R_previo (el último reclutamiento observado)."""
+    mu = np.log(media) - sigma ** 2 / 2
+    e = rng.standard_normal((n_rep, n_anios))
+    lnR = np.empty((n_rep, n_anios))
+    previo = np.full(n_rep, ln_R_previo)
+    for j in range(n_anios):
+        previo = mu + rho * (previo - mu) + sigma * np.sqrt(1 - rho ** 2) * e[:, j]
+        lnR[:, j] = previo
+    return np.exp(lnR)

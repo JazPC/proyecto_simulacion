@@ -1,0 +1,9 @@
+calendario,cupo,prob_bajo_umbral_algun_anio,repeticiones_colapsadas,BR_mediana_2035_t,BR_p10_2035_t,BR_minima_mediana_t
+parejo,base,0.82,32,0,0,0
+historico,base,0.8,31,1,0,1
+concentrado_sep_nov,base,0.78,29,727,0,727
+evitando_dic_ene,base,0.8,31,2,0,2
+parejo,mas20,0.94,45,0,0,0
+historico,mas20,0.94,45,0,0,0
+concentrado_sep_nov,mas20,0.92,45,0,0,0
+evitando_dic_ene,mas20,0.94,45,0,0,0
