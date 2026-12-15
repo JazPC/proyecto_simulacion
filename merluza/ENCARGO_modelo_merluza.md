@@ -56,7 +56,7 @@ Validación sugerida (más exigente): estimar la selectividad con los años 2005
 ## Cupo y calendarios
 - Cupo 2026 del stock sur: 370.000 t (Resolución CFP 16/2025). Cupos anteriores: 339.000 t (2025) y 319.000 t (2024).
 - El cupo se pesca entero. Lo que cambia entre calendarios es cuándo.
-- Calendarios a comparar: (a) parejo, 1/12 por mes; (b) histórico, según el perfil mensual de desembarques de la zona S 41 de abajo; (c) concentrado en septiembre-noviembre; (d) evitando diciembre y enero.
+- Calendarios a comparar: (a) parejo, 1/12 por mes; (b) histórico, según el perfil mensual de desembarques de la zona S 41 de abajo; (c) concentrado en septiembre-noviembre: 60% del cupo en esos tres meses, repartido entre ellos con la forma del perfil histórico, y el 40% restante en los otros nueve meses también con la forma histórica (el 60% es una decisión de diseño, dejarlo como parámetro); (d) evitando diciembre y enero: el perfil histórico sin esos dos meses, reescalado para sumar 100%. Ninguno de los calendarios reparte parejo entre meses, salvo el (a).
 - Además, cada calendario con el cupo +20%.
 
 Perfil mensual de desembarques de la zona S 41, en % del año (cálculo propio con datos del MAGyP; archivo `desembarques_mensuales_merluza.csv`):
@@ -67,17 +67,38 @@ Perfil mensual de desembarques de la zona S 41, en % del año (cálculo propio c
 
 No hay veda estacional ni "parada de enero" para el stock sur (solo la hay en la zona común argentino-uruguaya). No inventar una.
 
-## Resultados que tiene que dar cada corrida
-- Ingreso anual esperado.
-- Probabilidad de que la biomasa reproductiva quede por debajo de 600.000 t en algún año del horizonte.
-- Gráfico de ambos para los cuatro calendarios, con y sin agrupamiento, y con cupo +20%.
+## Captura total contra desembarques (explica por qué el modelo "pesca el doble")
+La f de la Tabla 11 produce una captura de unas 500.000 a 550.000 t por año. No es un error: es la captura total que usa el INIDEP, que es mucho mayor que el desembarque argentino. Según la Tabla 9 del ITO 047/25 (p. 13), la "Captura total" es el desembarque argentino corregido por declaración errónea, más la captura de otros países, más el descarte, más la captura incidental de la pesquería de langostino. Se verificó que esa suma cierra con la Tabla 9 en los 10 años 2015-2024 (diferencia máxima de 1 t).
 
-## Ingreso (módulo simple, después del motor)
+Composición de 2024, en toneladas: desembarque argentino corregido 299.969; otros países 107.927 (dato provisorio); descarte 80.890; captura incidental de langostino 25.072; total 513.858. Archivo `captura_total_composicion.csv` (Tablas 1, 4, 5 y 9 del ITO 047/25).
+
+Además, el modelo con la f de la Tabla 11 reproduce bien la captura por edad: en 2024 el modelo da unos 1,49 millones de peces capturados y la Tabla 9 da 1,43 millones, con una distribución por edad parecida. Archivo `tabla9_captura_por_edad.csv` (2005-2024). Usarlo para validar la captura (la diferencia de peso medio de la captura, 0,36 kg en la Tabla 9 contra 0,33 kg en el modelo, explica el resto).
+
+Consecuencia para el paso 3: el cupo (CMP) controla solo una parte de lo que se saca del stock. Lo demás no depende del cupo. Modelar la remoción total de cada año como: desembarque argentino (controlado por el calendario y el cupo) más "otras remociones" (otros países, descarte y captura incidental). SUPUESTO base: otras remociones constantes, iguales al promedio 2022-2024 de la columna "remociones fuera del desembarque argentino" (CÁLCULO PROPIO: unas 226.000 t por año). Correr también con otras remociones en 0, en la mitad y en el doble de ese valor para ver si cambia qué calendario conviene.
+
+Dos precisiones: (1) el desembarque argentino fue 92% del CMP en 2024 (293.970 de 319.000); como el cupo se pesca entero, usar 100% como supuesto de diseño. (2) El descarte probablemente crece con el esfuerzo, pero no se modela: se deja constante y se declara.
+
+## Hipótesis de agrupamiento (el número que falta)
+No hay ninguna fuente que diga cuánto aumenta la captura por unidad de esfuerzo durante el desove, así que no se inventa un valor. Es un parámetro libre, SUPUESTO: multiplicador de capturabilidad en noviembre-abril de 1,0 (sin agrupamiento), 1,5 y 2,0, probados como escenarios.
+
+## Resultados que tiene que dar cada corrida
+- Margen anual esperado (ingreso menos costo) y, aparte, el ingreso.
+- Probabilidad de que la biomasa reproductiva quede por debajo de 600.000 t en algún año del horizonte.
+- Gráfico central de margen contra probabilidad de caer bajo el umbral, un punto por calendario, con y sin agrupamiento, y con cupo +20%.
+- Bandas de biomasa reproductiva (percentiles 10-90 y 25-75, más la mediana) a 10 años contra la línea de 600.000 t, para cada calendario.
+
+## Margen (módulo económico, después del motor)
+Margen = ingreso - costo. Con el cupo pescado entero y un precio fijo, el ingreso es igual en los cuatro calendarios; lo que los distingue es el costo, que cambia con el mes.
+
+Costo por esfuerzo (SUPUESTO de modelo, declarado): los días de barco necesarios para pescar una tonelada dependen de la captura por unidad de esfuerzo, que es proporcional a la capturabilidad del mes (el multiplicador de agrupamiento, 1,0 / 1,5 / 2,0 en noviembre-abril) por la biomasa del mes. Costo de esfuerzo del mes = costo por día de barco x toneladas del mes / (capturabilidad x biomasa del mes). Como no hay litros ni toneladas por marea publicados, no se calcula el costo en pesos exactos: fijar el peso del costo respecto del precio en el caso base (40%, 50% y 60% del ingreso del calendario parejo) y mostrar los tres. Más la tripulación como porcentaje del ingreso (referencia del sector: cerca de 60% de la facturación frente a 35% de referencia; declararlo como supuesto con rango).
+
+Estacionalidad del precio (dato, un solo año): precio promedio de exportación de la merluza, total, en USD por tonelada, 2025 (MAGyP, Informes de Coyuntura, con datos del INDEC; junio calculado como valor dividido por toneladas): jun 2.454, jul 2.564, ago 2.625, sep 2.739, oct 2.632, nov 2.412, dic 2.407; enero 2.640 (cuadro de merluza hubbsi, otra serie). Faltan febrero a mayo. Promedio del año 2.537. Varía alrededor de ±6% del promedio, así que usarlo solo como sensibilidad, no como precio base. Es precio de exportación, no de muelle, y el mes de exportación no es el mes de captura.
+
 Ingreso = toneladas pescadas x precio. SUPUESTO con rango (bajo, medio, alto) y declarado como supuesto de fuentes del sector, no oficial:
 - Precio de muelle: desde 700 $/kg (enero 2024 a marzo 2025) hasta 1.100 $/kg más IVA (abril 2026). No hay serie mensual publicada.
 - Referencia oficial de exportación: filete congelado de merluza USD 3.567,8/t y congelada sin filetear USD 1.866,3/t (INDEC, acumulado a octubre de 2026).
 - Costos: el combustible es cerca de 50% del costo de una marea (declaración del sector).
-Probar el resultado con los tres precios y ver si cambia qué meses conviene pescar.
+Probar el resultado con los tres precios y los tres pesos del costo, y ver si cambia qué calendario conviene.
 
 ## Reglas de trabajo
 - No inventar datos. Todo número debe tener fuente en este archivo o estar marcado como SUPUESTO.

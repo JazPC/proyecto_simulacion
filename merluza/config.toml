@@ -44,6 +44,18 @@ forma = "logistica"
 perfil_historico_pct = [3.7, 6.9, 8.3, 8.4, 7.1, 5.8, 9.4, 8.8, 9.7, 12.3, 11.7, 7.8]
 F_mensual_max = 5.0    # cota numérica del buscador de F mensual (no es un parámetro biológico)
 
+[cupo]
+base_t = 370000          # cupo (CMP) 2026 del stock sur. Resolución CFP 16/2025
+incremento_pct = 20      # escenario de cupo +20% (ENCARGO)
+fraccion_pescada = 1.0   # SUPUESTO de diseño: el cupo se pesca entero (en 2024 fue 92%: 293.970 de 319.000)
+
+[calendarios]
+# Todos parten del perfil histórico ([pesca].perfil_historico_pct), salvo el parejo (ENCARGO).
+nombres = ["parejo", "historico", "concentrado_sep_nov", "evitando_dic_ene"]
+concentrado_meses = [9, 10, 11]
+concentrado_fraccion = 0.60   # SUPUESTO de diseño: 60% del cupo en sep-nov (ENCARGO, dejarlo como parámetro)
+evitar_meses = [12, 1]
+
 [validacion]
 anio_inicio = 2015
 anio_fin = 2024
