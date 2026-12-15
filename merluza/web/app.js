@@ -120,6 +120,27 @@
     const W = svg.clientWidth || 600, H = svg.clientHeight || 280;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const m = { l: 56, r: 16, t: 12, b: 58 };
+    // leyenda: cada elemento se ubica según el ancho real de su texto; si no entra, pasa al renglón de abajo
+    const ley = el("g", {}, svg);
+    const items = [
+      (g) => el("rect", { x: 0, y: -9, width: 16, height: 11, rx: 2, fill: "var(--banda-ext)" }, g),
+      (g) => el("rect", { x: 0, y: -9, width: 16, height: 11, rx: 2, fill: "var(--banda-int)" }, g),
+      (g) => el("line", { x1: 0, x2: 18, y1: -4, y2: -4, stroke: "#F5F2EA", "stroke-width": 2.5 }, g),
+      (g) => el("line", { x1: 0, x2: 18, y1: -4, y2: -4, stroke: "#E8935F", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, g),
+    ];
+    const textos = ["80% de las repeticiones (p10-p90)", "50% (p25-p75)", "Mediana", "Trayectoria de ejemplo (caso base)"];
+    let lx = 0, renglon = 0;
+    textos.forEach((t, i) => {
+      const g = el("g", {}, ley);
+      items[i](g);
+      const tx = texto(g, 24, 1, t);
+      const ancho = 24 + tx.getComputedTextLength();
+      if (lx > 0 && m.l + lx + ancho > W - m.r) { lx = 0; renglon++; }
+      g.setAttribute("transform", `translate(${lx},${renglon * 16})`);
+      lx += ancho + 20;
+    });
+    m.b += renglon * 16;                       // más renglones de leyenda: más margen abajo, para no pisar los años
+    ley.setAttribute("transform", `translate(${m.l},${H - 14 - renglon * 16})`);
     const r = resultado($("selCalendario").value);
     const anios = override ? override.anios_enero : D.meta.anios_enero;
     const P = r.BR_percentiles_t;
@@ -170,17 +191,6 @@
     texto(svg, m.l + 6, y(u) + 16, "Umbral 600.000 t", { class: "etiqueta-umbral" });
     // reloj
     el("line", { x1: x(tAhora), x2: x(tAhora), y1: m.t, y2: H - m.b, stroke: "#F5F2EA", "stroke-width": 1, "stroke-opacity": 0.35 }, svg);
-    // leyenda
-    const ley = el("g", { transform: `translate(${m.l},${H - 14})` }, svg);
-    [["--banda-ext", "80% de las repeticiones (p10-p90)"], ["--banda-int", "50% (p25-p75)"]].forEach(([c, t], i) => {
-      const x0 = [0, 230][i];
-      el("rect", { x: x0, y: -9, width: 16, height: 11, rx: 2, fill: `var(${c})` }, ley);
-      texto(ley, x0 + 22, 1, t);
-    });
-    el("line", { x1: 350, x2: 368, y1: -4, y2: -4, stroke: "#F5F2EA", "stroke-width": 2.5 }, ley);
-    texto(ley, 374, 1, "Mediana");
-    el("line", { x1: 440, x2: 458, y1: -4, y2: -4, stroke: "#E8935F", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, ley);
-    texto(ley, 464, 1, "Trayectoria de ejemplo");
     // tooltip
     const capa = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
     capa.addEventListener("mousemove", (ev) => {
