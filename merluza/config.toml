@@ -94,6 +94,12 @@ calendario_previo = "historico"
 # Otras remociones de 2024: el valor real de captura_total_composicion.csv; de 2025 en adelante, el escenario.
 otras_2024_reales = true
 # Colapso: si en un mes no se puede pescar el total (cupo + otras remociones) ni con F_mensual_max,
-# se pesca lo que da F_mensual_max, la repetición cuenta bajo el umbral ese año y los siguientes,
-# y la simulación sigue.
+# la repetición colapsa. Desde ese mes la remoción se limita a lo que da la f máxima histórica de la
+# Tabla 12 (0,910 en 1994; se lee del CSV), repartida por mes con la forma de la remoción pedida
+# (calendario + otras remociones). La repetición cuenta bajo el umbral desde el año del colapso.
+limite_tras_colapso = "f_max_historica"
+# Variantes de otras remociones a correr (factores sobre el valor base; ver [otras_remociones]).
+otras_factores = [0.0, 0.5, 1.0, 2.0]
+# Error estándar binomial: intervalo = p +- z x EE
+z_intervalo = 1.96
 percentiles = [10, 25, 50, 75, 90]

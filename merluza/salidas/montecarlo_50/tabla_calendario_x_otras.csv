@@ -1,0 +1,11 @@
+cupo,calendario,p_cero,ee_cero,p_mitad,ee_mitad,p_base,ee_base,p_doble,ee_doble,mejor_cero,peor_cero,mejor_mitad,peor_mitad,mejor_base,peor_base,mejor_doble,peor_doble
+base,parejo,0.0,0.0,0.18,0.0543,0.82,0.0543,1.0,0.0,,,,,,,,
+base,historico,0.0,0.0,0.18,0.0543,0.8,0.0566,1.0,0.0,,,,,,,,
+base,concentrado_sep_nov,0.0,0.0,0.18,0.0543,0.78,0.0586,1.0,0.0,,,,,,,,
+base,evitando_dic_ene,0.0,0.0,0.18,0.0543,0.8,0.0566,1.0,0.0,,,,,,,,
+base,mejor_menos_peor,0.0,0.0,0.0,0.0,0.04,0.028,0.0,0.0,empate,empate,empate,empate,concentrado_sep_nov,parejo,empate,empate
+mas20,parejo,0.04,0.0277,0.56,0.0702,0.94,0.0336,1.0,0.0,,,,,,,,
+mas20,historico,0.04,0.0277,0.46,0.0705,0.94,0.0336,1.0,0.0,,,,,,,,
+mas20,concentrado_sep_nov,0.04,0.0277,0.46,0.0705,0.92,0.0384,1.0,0.0,,,,,,,,
+mas20,evitando_dic_ene,0.04,0.0277,0.46,0.0705,0.94,0.0336,1.0,0.0,,,,,,,,
+mas20,mejor_menos_peor,0.0,0.0,0.1,0.0429,0.02,0.02,0.0,0.0,empate,empate,historico,parejo,concentrado_sep_nov,parejo,empate,empate

@@ -271,20 +271,44 @@ def resolver_F_mes_vec(N, captura_t, p: Parametros, mes: int, mult_captura=1.0, 
     return np.where(captura_t > 0, F, 0.0), no_alcanza & (captura_t > 0)
 
 
-def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes=None):
+def F_mensual_desde_f_anual(f_anual: float, reparto_mensual) -> np.ndarray:
+    """Pasa de f anual a F mensual: F_mes = f_anual x w_mes, con w_mes >= 0 y suma de w = 1.
+    Como la supervivencia de un año es exp(-sum_mes (M/12 + F_mes x S)) = exp(-(M + f_anual x S)),
+    cualquier reparto w deja la misma mortalidad anual que la f de la Tabla 11/12; el reparto solo
+    decide en qué meses ocurre (y con qué peso de los peces se mide la captura)."""
+    w = np.asarray(reparto_mensual, float)
+    return f_anual * w / w.sum(axis=-1, keepdims=True)
+
+
+def simular_anio_vec(N_enero, p: Parametros, captura_mensual_t, mult_captura_mes=None,
+                     colapsado=None, F_tope_mensual=None):
     """Un año para todas las repeticiones. captura_mensual_t: (12,) o (repeticiones, 12).
-    Devuelve (N fin de año, F por mes (rep,12), captura por mes (rep,12), no_alcanza (rep,))."""
+
+    Colapso: si en un mes no se puede sacar la captura pedida ni con F_mensual_max, la repetición
+    pasa a 'colapsada'. Desde ese mes (incluido), la F de cada mes se limita a F_tope_mensual
+    (12 valores por repetición, ver F_mensual_desde_f_anual): se pesca lo pedido si alcanza con
+    menos, y si no, lo que da el tope. Sin F_tope_mensual se usa F_mensual_max (comportamiento viejo).
+
+    colapsado: vector booleano (repeticiones,) con las que ya colapsaron antes de este año.
+    Devuelve (N fin de año, F por mes (rep,12), captura por mes (rep,12),
+              colapsado al fin del año (rep,), mes del primer colapso en este año (rep,), -1 si no)."""
     mult = np.ones(12) if mult_captura_mes is None else np.asarray(mult_captura_mes, float)
     N = np.array(N_enero, float)
     R = N.shape[0]
     cap = np.broadcast_to(np.asarray(captura_mensual_t, float), (R, 12))
+    tope = (np.full((R, 12), p.F_mensual_max) if F_tope_mensual is None
+            else np.broadcast_to(np.asarray(F_tope_mensual, float), (R, 12)))
+    colapsado = np.zeros(R, bool) if colapsado is None else np.array(colapsado, bool)
+    mes_colapso = np.full(R, -1)
     F_m, C_m = np.zeros((R, 12)), np.zeros((R, 12))
-    no_alcanza = np.zeros(R, bool)
     for mes in range(12):
-        F_m[:, mes], na = resolver_F_mes_vec(N, cap[:, mes], p, mes, mult[mes])
-        no_alcanza |= na
+        F_pedida, no_alcanza = resolver_F_mes_vec(N, cap[:, mes], p, mes, mult[mes])
+        nuevos = no_alcanza & ~colapsado
+        mes_colapso = np.where(nuevos, mes, mes_colapso)
+        colapsado |= no_alcanza
+        F_m[:, mes] = np.where(colapsado, np.minimum(F_pedida, tope[:, mes]), F_pedida)
         N, C_m[:, mes] = paso_mes_vec(N, F_m[:, mes], p, mes, mult[mes])
-    return N, F_m, C_m, no_alcanza
+    return N, F_m, C_m, colapsado, mes_colapso
 
 
 def envejecer_vec(N_fin, reclutas):

@@ -1,0 +1,11 @@
+cupo,calendario,p_cero,ee_cero,p_mitad,ee_mitad,p_base,ee_base,p_doble,ee_doble,mejor_cero,peor_cero,mejor_mitad,peor_mitad,mejor_base,peor_base,mejor_doble,peor_doble
+base,parejo,0.0,0.0,0.18,0.0121,0.839,0.0116,1.0,0.0,,,,,,,,
+base,historico,0.0,0.0,0.165,0.0117,0.826,0.012,1.0,0.0,,,,,,,,
+base,concentrado_sep_nov,0.0,0.0,0.145,0.0111,0.805,0.0125,1.0,0.0,,,,,,,,
+base,evitando_dic_ene,0.0,0.0,0.164,0.0117,0.824,0.012,1.0,0.0,,,,,,,,
+base,mejor_menos_peor,0.0,0.0,0.035,0.0058,0.034,0.0057,0.0,0.0,empate,empate,concentrado_sep_nov,parejo,concentrado_sep_nov,parejo,empate,empate
+mas20,parejo,0.032,0.0056,0.564,0.0157,0.967,0.0056,1.0,0.0,,,,,,,,
+mas20,historico,0.027,0.0051,0.521,0.0158,0.966,0.0057,1.0,0.0,,,,,,,,
+mas20,concentrado_sep_nov,0.023,0.0047,0.489,0.0158,0.959,0.0063,1.0,0.0,,,,,,,,
+mas20,evitando_dic_ene,0.026,0.005,0.517,0.0158,0.966,0.0057,1.0,0.0,,,,,,,,
+mas20,mejor_menos_peor,0.009,0.003,0.075,0.0083,0.008,0.0028,0.0,0.0,concentrado_sep_nov,parejo,concentrado_sep_nov,parejo,concentrado_sep_nov,parejo,empate,empate
