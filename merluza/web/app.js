@@ -97,8 +97,9 @@
     $("cifraColapsos").textContent = fmt(r.colapsos);
     const n = override ? override.repeticiones : D.meta.repeticiones;
     $("notaColapsos").textContent = r.colapsos
-      ? `de ${fmt(n)} repeticiones no pudieron pescar el total; mediana del año de colapso: ${Math.round(r.colapso_anio_mediana)}`
-      : `de ${fmt(n)} repeticiones no pudieron pescar el total`;
+      ? `de ${fmt(n)} repeticiones en las que algún mes no se pudo pescar el total (no es quedar bajo 600.000 t); ` +
+        `mediana del año: ${Math.round(r.colapso_anio_mediana)}`
+      : `de ${fmt(n)} repeticiones en las que algún mes no se pudo pescar el total (no es quedar bajo 600.000 t)`;
   }
 
   // ------------------------------------------------------------------ SVG

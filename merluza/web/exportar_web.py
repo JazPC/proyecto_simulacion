@@ -40,7 +40,8 @@ SUPUESTOS = [
     "Selectividad logística estimada de la Tabla 12 (cálculo propio, no publicado).",
     "El cupo se pesca entero desde 2026 (en 2024 fue 92% y en 2025 86%).",
     "Otras remociones constantes, iguales al promedio 2022-2024 (cálculo propio), repartidas parejo por mes.",
-    "Tras un colapso la remoción se limita a f = 0,910 (máximo histórico, 1994).",
+    "Colapsos (tarjeta): repeticiones en las que algún mes no se pudo pescar el total (cupo + otras remociones); "
+    "desde ahí la remoción se limita a f = 0,910 (máximo histórico, 1994). No es lo mismo que quedar bajo 600.000 t.",
     "Agrupamiento al desovar: multiplicador de capturabilidad nov-abr sin fuente (1,0 / 1,5 / 2,0).",
     "Precio de muelle 700 / 900 / 1.100 $/kg: fuentes del sector, no oficial; 900 es punto intermedio.",
     "Peso del costo 40-60% del ingreso del calendario parejo; esfuerzo proporcional a F de esfuerzo.",
@@ -49,8 +50,9 @@ SUPUESTOS = [
     "base, sin agrupamiento) no cambia el orden de los calendarios con 35% ni con 60%; con otras remociones dobles, "
     "agrupamiento o cupo +20% puede invertir calendarios de margen parecido (comprobado con los tests de la página).",
     "Estacionalidad del precio: un solo año de exportación (2025), sin datos de feb-may; solo sensibilidad.",
-    "Umbral de 600.000 t de biomasa reproductiva al 1 de enero: PBRO del INIDEP para el efectivo sur, informe "
-    "técnico de la CBA 2025 (ITO 32/2024); sin la condición sobre grandes reproductores (a verificar contra el PDF).",
+    "Umbral de 600.000 t de biomasa reproductiva al 1 de enero: objetivo de manejo del INIDEP (PBRO del efectivo sur; "
+    "ITO 047/25, CBA 2026; antes ITO 32/2024, CBA 2025), no un límite de colapso. El modelo usa solo la condición de "
+    "biomasa, no la de grandes reproductores ≥ 18 %.",
     "Mapa, costa, plataforma y posiciones de peces y barcos: ilustrativos.",
 ]
 

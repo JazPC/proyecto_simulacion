@@ -167,8 +167,8 @@ def parametros(cfg: dict) -> list[dict]:
         {"parametro": "Proporción de maduros por edad 1..7+", "valor": lista(b["maduros"]),
          "fuente": "INIDEP ITO 047/25, Tabla 6 (cita a Suby y Santos 2024)"},
         {"parametro": "Umbral de biomasa reproductiva (1 de enero)", "valor": "600.000 t",
-         "fuente": "PBRO del INIDEP para el efectivo sur, informe técnico de la CBA 2025 (ITO 32/2024); "
-                   "sin la condición sobre grandes reproductores (a verificar contra el PDF)"},
+         "fuente": "PBRO del INIDEP para el efectivo sur: ITO 047/25 (CBA 2026); antecedente ITO 32/2024 (CBA 2025). "
+                   "Se usa solo la condición de biomasa, no la de grandes reproductores ≥ 18 %. Objetivo, no límite de colapso"},
         {"parametro": "Reclutamiento: media de R (edad 1)", "valor": "2.430 millones de peces",
          "fuente": "INIDEP ITO 047/25, Tabla 11 (1986-2024)"},
         {"parametro": "Reclutamiento: desvío de ln R", "valor": coma(rc["sigma"], 2), "fuente": "INIDEP ITO 047/25, Tabla 11"},
@@ -439,15 +439,20 @@ SUPUESTOS_MD = [
     ("Otras remociones constantes, iguales al promedio 2022-2024 (225.884 t/año)", "Valor: CÁLCULO PROPIO con ITO 047/25 Tablas 1, 4, 5 y 9; que sean constantes es SUPUESTO (ENCARGO)"),
     ("Otras remociones repartidas parejo por mes y con la misma selectividad que la pesca argentina", "SUPUESTO sin fuente (no hay reparto mensual publicado)"),
     ("El descarte no crece con el esfuerzo", "SUPUESTO sin fuente (ENCARGO lo declara)"),
-    ("Tras un colapso la remoción se limita a f = 0,910 y la repetición cuenta bajo el umbral desde ese año", "Valor: ITO 047/25 Tabla 12 (máximo de 1994); la regla es SUPUESTO de modelo"),
+    ("\"Colapso\" = repetición en la que algún mes no se puede pescar el total (cupo + otras remociones); desde ahí la remoción se limita a f = 0,910 y la repetición cuenta bajo el umbral desde ese año. No es lo mismo que quedar bajo 600.000 t", "Valor: ITO 047/25 Tabla 12 (máximo de 1994); la regla es SUPUESTO de modelo"),
     ("Agrupamiento al desovar: capturabilidad x1,0 / x1,5 / x2,0 en nov-abr", "SUPUESTO sin fuente"),
     ("Agrupamiento 'solo desovantes': 1 + (mult − 1) × proporción de maduros", "SUPUESTO de modelo, sin fuente"),
     ("Precio de muelle 700 / 900 / 1.100 $/kg, fijo durante los 10 años", "Rango: fuentes del sector, no oficial; 900 y precio constante: SUPUESTO sin fuente"),
     ("Costo de esfuerzo = 40 / 50 / 60 % del ingreso del parejo; esfuerzo ∝ t / (capturabilidad × biomasa)", "SUPUESTO sin fuente (ENCARGO)"),
     ("Tripulación NO incluida en el costo", "No hay datos firmes (el sector cita ~60 % de la facturación contra 35 % de referencia). En el caso base no cambia el orden de los calendarios; fuera de él puede cambiarlo (web/test_exportar.py)"),
     ("Precio estacional solo como sensibilidad", "MAGyP/INDEC, un solo año (2025), sin feb-may; es precio de exportación, no de muelle"),
-    ("Umbral de 600.000 t de biomasa reproductiva, medido al 1 de enero",
-     "Umbral de 600.000 t: punto biológico de referencia objetivo (PBRO) del INIDEP para el efectivo sur de merluza (biomasa reproductiva mayor o igual a 600.000 t, en el informe técnico de la CBA 2025, ITO 32/2024). El INIDEP lo plantea con una condición adicional sobre la proporción de grandes reproductores, que este modelo no representa. (Texto a verificar contra el PDF original.)"),
+    ("Umbral de 600.000 t de biomasa reproductiva al 1 de enero (solo la condición de biomasa)",
+     "Parte de biomasa del punto biológico de referencia objetivo (PBRO) del INIDEP para el efectivo sur: biomasa "
+     "reproductiva mayor o igual a 600.000 t con grandes reproductores sobre reproductores no inferior a 18 % "
+     "(ITO 047/25, CBA 2026; antecedente: ITO 32/2024, CBA 2025). El modelo usa solo la condición de biomasa, no la "
+     "del 18 %. Es un objetivo de manejo, no un límite de colapso: quedar debajo no significa que el stock colapse. "
+     "El INIDEP menciona además un PBRO alternativo de 810.000 t (30 % de la BRV) y el 20 % de la BRV "
+     "(unas 540.000 t) como posible límite; el modelo no los usa."),
     ("Mapa de la página: posiciones de peces y barcos", "Ilustrativo; costa y profundidad: Natural Earth"),
 ]
 
@@ -472,7 +477,9 @@ def resultados_md(maestra, params) -> str:
          "con ± 1,96 × error estándar binomial (1.000 repeticiones, semilla 20260101, mismos números aleatorios "
          "para los cuatro calendarios). Margen en miles de millones de $ por año, promedio 2026-2035, con 900 $/kg y "
          "costo de esfuerzo 50 % del ingreso del parejo; entre corchetes, el rango con 700-1.100 $/kg y 40-60 % "
-         "(SUPUESTOS, sin tripulación). Colapsos: repeticiones de 1.000 que no pudieron pescar el total algún mes.", "",
+         "(SUPUESTOS, sin tripulación). Colapsos: repeticiones de 1.000 en las que algún mes no se pudo pescar el total "
+         "(cupo + otras remociones). No es lo mismo que quedar bajo 600.000 t: ese umbral es un objetivo del INIDEP "
+         "(PBRO), no un límite de colapso.", "",
          "Fuentes: probabilidad, error y colapsos sin agrupamiento de `salidas/montecarlo_1000/resumen_combinaciones.csv`; "
          "con agrupamiento de `salidas/agrupamiento_1000/tabla_agrupamiento.csv`; margen de `salidas/margen.csv`. "
          "Todo junto en `salidas/tabla_maestra.csv`.", ""]

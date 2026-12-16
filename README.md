@@ -75,7 +75,8 @@ que necesita `pip install playwright` aparte.
 
 Doble clic en `merluza/web/index.html`. No hace falta servidor ni conexión a la API: los resultados
 precalculados vienen en `merluza/web/datos_web.js`. La página muestra el mapa animado mes a mes, el
-abanico de biomasa reproductiva, la probabilidad de caer bajo el umbral, el margen, los colapsos y el
+abanico de biomasa reproductiva, la probabilidad de caer bajo el umbral, el margen, los colapsos de pesca
+(repeticiones en las que no se pudo pescar el total) y el
 gráfico de margen contra riesgo, para cada calendario y escenario. (Las tipografías se cargan de Google
 Fonts; sin conexión se usan las del sistema.)
 
@@ -118,11 +119,16 @@ La lista completa, con la fuente de cada uno o la marca "SUPUESTO sin fuente", e
   **No tiene fuente**; son escenarios.
 - Precio de muelle de 700 a 1.100 $/kg (fuentes del sector, no oficial) y costo de esfuerzo del 40 al
   60 % del ingreso del calendario parejo. La tripulación no está incluida en el costo.
-- **Umbral de 600.000 t:** punto biológico de referencia objetivo (PBRO) del INIDEP para el efectivo sur
-  de merluza (biomasa reproductiva mayor o igual a 600.000 t, en el informe técnico de la CBA 2025,
-  ITO 32/2024). El INIDEP lo plantea con una condición adicional sobre la proporción de grandes
-  reproductores, que este modelo no representa.
-  **⚠ PENDIENTE: verificar este texto contra el PDF original del INIDEP (ITO 32/2024).**
+- **Umbral de 600.000 t:** es la parte de biomasa del punto biológico de referencia objetivo (PBRO) del
+  INIDEP para el efectivo sur: biomasa reproductiva mayor o igual a 600.000 t con grandes reproductores
+  sobre reproductores no inferior a 18 % (ITO 047/25, CBA 2026; antecedente: ITO 32/2024, CBA 2025).
+  El modelo usa solo la condición de biomasa, no la del 18 %. Es un **objetivo** de manejo, no un límite
+  de colapso: quedar debajo no significa que el stock colapse. El INIDEP menciona además un PBRO
+  alternativo de 810.000 t (30 % de la BRV) y el 20 % de la BRV (unas 540.000 t) como posible límite;
+  el modelo no los usa.
+- **"Colapsos"** (tarjeta de la página y columna de la tabla maestra): repeticiones en las que algún mes
+  no se pudo pescar el total (cupo + otras remociones). Desde ese mes la remoción se limita a la f
+  máxima histórica (0,910, de 1994). No es lo mismo que quedar bajo 600.000 t.
 
 ## Limitaciones del modelo
 
