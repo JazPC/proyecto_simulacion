@@ -534,7 +534,11 @@ def validacion_md() -> list[str]:
     en = [float(r["numero_error_pct"]) for r in vc]
     L += ["", f"Error medio: toneladas {coma(np.mean(et), 1)} % (rango {coma(min(et), 1)} a {coma(max(et), 1)}), número de peces "
           f"{coma(np.mean(en), 1)} % (rango {coma(min(en), 1)} a {coma(max(en), 1)}). El modelo da más toneladas porque su peso medio "
-          "por pez es mayor que el de la Tabla 9 (usa el peso a mitad de mes de Renzi y Santos 2018)."]
+          "por pez es mayor que el de la Tabla 9 (usa el peso a mitad de mes de Renzi y Santos 2018).",
+          "", "### Riesgo con el criterio del INIDEP (`salidas/comparacion_inidep.md`)", "",
+          "Probabilidad de BR < 600.000 t en 2029 y 2033 (criterio del ITO 047/25) junto a la de \"algún año\" "
+          "2026-2035; son criterios distintos. Generado por `comparacion_inidep.py`; datos en "
+          "`salidas/comparacion_inidep.csv`."]
     return L
 
 

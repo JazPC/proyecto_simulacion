@@ -159,6 +159,10 @@ Captura del modelo contra la captura total de la Tabla 9 (desembarque argentino 
 
 Error medio: toneladas 5,1 % (rango -1,3 a 10,2), número de peces -2,6 % (rango -7,5 a 2,0). El modelo da más toneladas porque su peso medio por pez es mayor que el de la Tabla 9 (usa el peso a mitad de mes de Renzi y Santos 2018).
 
+### Riesgo con el criterio del INIDEP (`salidas/comparacion_inidep.md`)
+
+Probabilidad de BR < 600.000 t en 2029 y 2033 (criterio del ITO 047/25) junto a la de "algún año" 2026-2035; son criterios distintos. Generado por `comparacion_inidep.py`; datos en `salidas/comparacion_inidep.csv`.
+
 ## Figuras
 
 En `figuras_informe/`: las `0*.png` las genera este script; las `captura_*.png`, `web/capturas_pagina.py` (página a 1920 x 1080).

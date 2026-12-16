@@ -61,6 +61,7 @@ python paso2b_validacion_captura.py   # captura del modelo contra la Tabla 9 del
 python paso3_calendarios.py           # los cuatro calendarios, toneladas por mes
 python paso4_otras_remociones.py      # otras remociones: valor base y escenarios
 python paso5_montecarlo.py            # Monte Carlo, 1.000 repeticiones (unos 30 s); --reps N para cambiarlo
+python comparacion_inidep.py          # riesgo con el criterio del INIDEP (2029 y 2033): salidas/comparacion_inidep.md
 python paso6_agrupamiento.py          # agrupamiento al desovar (unos 2 min)
 python web/exportar_web.py            # datos de la página (unos 5 min)
 python informe_agrupamiento.py        # salidas/agrupamiento.md (usa el paso 6 y los datos de la página)
